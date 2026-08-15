@@ -1,65 +1,83 @@
 @php
     $user = Auth::user();
+    $initials = $user ? strtoupper(substr($user->nama, 0, 2)) : 'KP';
 @endphp
 
-<aside class="w-56 h-screen bg-[#1C3A2A] text-white flex flex-col justify-between">
+<aside class="w-64 bg-[#1A3636] text-white flex flex-col justify-between shadow-2xl z-50 sticky top-0 h-screen">
+    <div class="overflow-y-auto overflow-x-hidden flex-1">
+        <!-- Logo Header -->
+        <div class="p-6 mb-2 border-b border-white/5">
+            <div class="flex items-center gap-3">
+                <!-- Logo Sumbar -->
+                <img src="{{ asset('images/logo-sumbar.png') }}" alt="Logo Sumatera Barat" class="h-10 w-auto drop-shadow-sm object-contain">
+                
+                <!-- Vertical Divider -->
+                <div class="h-6 w-[1px] bg-white/20"></div>
 
-    <!-- TOP -->
-    <div>
-        <!-- Logo -->
-        <div class="px-6 pt-7 pb-6">
-            <h1 class="text-base font-bold tracking-wide">SIPROK</h1>
-            <p class="text-xs text-white/40 uppercase tracking-widest mt-0.5">KPHL Dashboard</p>
+                <!-- Text Branding -->
+                <div>
+                    <h1 class="text-xl font-bold tracking-wider text-[#D6BD98]">SIPROHUTA</h1>
+                    <p class="text-[9px] text-white/50 uppercase tracking-widest block -mt-1">KPHL Dashboard</p>
+                </div>
+            </div>
         </div>
 
-        <!-- MENU -->
-        <nav class="px-3 space-y-1">
-
+        <!-- Navigation Menu -->
+        <nav class="px-4 space-y-1">
             <!-- Dashboard -->
-            <a href="{{ route('dashboard') }}"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors
-               {{ request()->is('dashboard') ? 'bg-[#3B6D11] text-white' : 'text-white/60 hover:bg-white/10 hover:text-white' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            <a href="{{ route('dashboard') }}" 
+               class="flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 {{ request()->is('dashboard') ? 'bg-[#4F6F52] text-white shadow-lg' : 'hover:bg-white/5 text-white/70 hover:text-white' }}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
                 </svg>
-                <span>Dashboard</span>
+                <span class="text-sm font-medium">Dashboard</span>
             </a>
 
-            <!-- Jadwal -->
-            <a href="{{ route('kphl.jadwal.index') }}"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors
-               {{ request()->is('kphl/jadwal*') ? 'bg-[#3B6D11] text-white' : 'text-white/60 hover:bg-white/10 hover:text-white' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            <!-- Target Produksi -->
+            <a href="{{ route('kphl.target.index') }}" 
+               class="flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 {{ request()->routeIs('kphl.target*') ? 'bg-[#4F6F52] text-white shadow-lg' : 'hover:bg-white/5 text-white/70 hover:text-white' }}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z"/>
                 </svg>
-                <span>Jadwal</span>
+                <span class="text-sm font-medium">Target Produksi</span>
             </a>
 
-            <!-- Validasi -->
-            <a href="{{ route('kphl.validasi') }}"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors
-               {{ request()->is('kphl/validasi*') ? 'bg-[#3B6D11] text-white' : 'text-white/60 hover:bg-white/10 hover:text-white' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            <!-- Riwayat Pelaporan -->
+            <a href="{{ route('kphl.riwayat') }}" 
+               class="flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 {{ request()->is('kphl/riwayat*') ? 'bg-[#4F6F52] text-white shadow-lg' : 'hover:bg-white/5 text-white/70 hover:text-white' }}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                 </svg>
-                <span>Validasi</span>
+                <span class="text-sm font-medium">Rekapan Pelaporan</span>
             </a>
-
         </nav>
     </div>
 
-    <!-- BOTTOM -->
-    <div class="px-3 pb-6">
+    <!-- Bottom User Profile & Logout -->
+    <div class="p-4 border-t border-white/5 bg-[#1A3636]">
+        @if($user)
+            <div class="flex items-center gap-3 p-2 bg-white/5 rounded-lg mb-3 border border-white/5">
+                <!-- Avatar Initials -->
+                <div class="w-8 h-8 rounded-lg overflow-hidden bg-gradient-to-br from-[#4F6F52] to-[#1A3636] flex items-center justify-center border border-[#D6BD98]/30 shadow-sm shrink-0">
+                    <span class="text-[10px] font-black text-[#D6BD98] tracking-wider">{{ $initials }}</span>
+                </div>
+                <!-- Profile Details -->
+                <div class="min-w-0 flex-1">
+                    <p class="text-xs font-bold text-white truncate" title="{{ $user->nama }}">{{ $user->nama }}</p>
+                    <span class="inline-flex mt-0.5 px-1.5 py-0.2 bg-[#4F6F52]/20 text-[#D6BD98] text-[8px] font-black uppercase rounded tracking-wider border border-[#4F6F52]/30">
+                        {{ $user->role->role_name }}
+                    </span>
+                </div>
+            </div>
+        @endif
+        
         <form action="{{ route('logout') }}" method="POST">
             @csrf
-            <button type="submit"
-                class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/60 hover:bg-white/10 hover:text-white transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                </svg>
-                <span>Keluar</span>
+            <button type="submit" 
+                    class="flex items-center justify-center w-full gap-2 px-4 py-3 text-sm font-medium text-white/60 hover:text-white hover:bg-white/5 rounded-lg transition-all duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                Keluar
             </button>
         </form>
     </div>
-
 </aside>

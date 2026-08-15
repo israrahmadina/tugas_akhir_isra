@@ -14,7 +14,7 @@ class JadwalPelaporanController extends Controller
     {
         $jadwals = JadwalPelaporan::with('userKphl', 'komoditas')->orderBy('tanggal_mulai', 'desc')->get();
         $kphls = User::whereHas('role', function($q) {
-            $q->where('role_name', 'KPHL');
+            $q->where('role_name', 'Kepala KPHL');
         })->get();
         $komoditas = Komoditas::all();
 

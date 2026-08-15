@@ -1,123 +1,428 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard KPHL')
+@section('hide_topbar', true)
 
 @section('content')
 
-<!-- TOOLBAR -->
-<div class="flex flex-wrap items-center gap-2 mb-5">
-    <h2 class="text-lg font-medium text-gray-800 flex-1">Dashboard KPHL</h2>
+@php
+    $user = auth()->user();
+    $notifikasis = $user->notifikasis()->latest()->limit(10)->get();
+    $unreadCount = $notifikasis->where('is_read', false)->count();
+@endphp
 
-    <!-- SEARCH -->
-    <div class="flex items-center gap-2 bg-white border border-gray-100 rounded-lg px-3 h-8">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
-        </svg>
-        <input type="text" placeholder="Cari kelompok, laporan..."
-            class="bg-transparent text-xs text-gray-700 placeholder-gray-400 outline-none w-40" />
+{{-- HEADER --}}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+    <div>
+        <h2 class="text-2xl font-bold text-[#1A3636]">Dashboard Kepala KPHL</h2>
+        <p class="text-xs text-gray-500 mt-1 font-medium">Selamat datang kembali, <span class="font-bold text-[#4F6F52]">{{ $user->nama }}</span></p>
     </div>
 
-    <!-- SORT TYPE -->
-    <select id="sortType" onchange="updatePeriodSelects(this.value); updateCharts()"
-        class="h-8 text-xs border border-gray-100 rounded-lg px-2 bg-white text-gray-700 outline-none cursor-pointer">
-        <option value="triwulan">Triwulan</option>
-        <option value="tahunan">Tahunan</option>
-    </select>
+    <!-- RIGHT: NOTIFICATIONS & PROFILE -->
+    <div class="flex items-center gap-6">
+        
+        <!-- NOTIFICATIONS DROPDOWN -->
+        <div class="relative" x-data="{ open: false }" @click.outside="open = false">
+            
+            <!-- Bell Button -->
+            <button @click="open = !open" class="relative p-2 rounded-2xl hover:bg-gray-50 transition-all duration-200 group">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-500 group-hover:text-[#4F6F52] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                
+                @if($unreadCount > 0)
+                    <span class="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[9px] font-black min-w-[18px] h-[18px] flex items-center justify-center rounded-full border-2 border-white leading-none px-1 animate-pulse">
+                        {{ $unreadCount > 9 ? '9+' : $unreadCount }}
+                    </span>
+                @endif
+            </button>
 
-    <!-- SORT VALUE -->
-    <select id="sortVal" onchange="updateCharts()"
-        class="h-8 text-xs border border-gray-100 rounded-lg px-2 bg-white text-gray-700 outline-none cursor-pointer">
-        <option value="tw1-2026">TW I 2026</option>
-        <option value="tw2-2026">TW II 2026</option>
-        <option value="tw3-2026">TW III 2026</option>
-        <option value="tw4-2026">TW IV 2026</option>
-    </select>
+            <!-- Dropdown Panel -->
+            <div x-show="open"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 scale-95 translate-y-[-8px]"
+                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave-end="opacity-0 scale-95 translate-y-[-8px]"
+                 x-cloak
+                 class="absolute right-0 top-[calc(100%+12px)] w-96 bg-white rounded-[2rem] shadow-2xl shadow-black/10 border border-gray-100 overflow-hidden z-50">
+                
+                <!-- Header -->
+                <div class="flex items-center justify-between px-6 py-5 border-b border-gray-50">
+                    <div>
+                        <h3 class="text-sm font-black text-[#1A3636] uppercase tracking-wider">Notifikasi</h3>
+                        <p id="unread-notif-count" class="text-[10px] text-gray-400 font-bold mt-0.5">
+                            @if($unreadCount > 0)
+                                {{ $unreadCount }} belum dibaca
+                            @else
+                                Semua sudah dibaca
+                            @endif
+                        </p>
+                    </div>
+                    @if($unreadCount > 0)
+                        <form action="{{ route('notifikasi.read-all') }}" method="POST">
+                            @csrf
+                            <button type="submit" class="text-[10px] font-black text-[#4F6F52] hover:text-[#1A3636] uppercase tracking-widest transition-colors">
+                                Tandai Semua Dibaca
+                            </button>
+                        </form>
+                    @endif
+                </div>
 
-    <!-- DOWNLOAD -->
-    <button onclick="downloadLaporan()"
-        class="flex items-center gap-1.5 h-8 px-3 bg-[#3B6D11] hover:bg-[#27500A] text-white text-xs font-medium rounded-lg transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 3v13m-4-4l4 4 4-4"/>
-        </svg>
-        Unduh Laporan
-    </button>
+                <!-- Notifications List -->
+                <div class="max-h-80 overflow-y-auto divide-y divide-gray-50">
+                    @forelse($notifikasis as $notif)
+                        <div class="flex gap-4 px-6 py-4 hover:bg-gray-50/70 transition-all duration-200 cursor-pointer notif-item {{ $notif->is_read ? 'opacity-60' : '' }}"
+                             data-id="{{ $notif->notifikasi_id }}"
+                             onclick="markAsRead('{{ $notif->notifikasi_id }}', this)">
+                            
+                            <!-- Icon -->
+                            <div class="flex-shrink-0 mt-0.5">
+                                <div class="w-8 h-8 rounded-xl {{ $notif->is_read ? 'bg-gray-100' : 'bg-[#4F6F52]/10' }} flex items-center justify-center">
+                                    @if($notif->is_read)
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/><path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6Z"/></svg>
+                                    @else
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#4F6F52]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <!-- Content -->
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-{{ $notif->is_read ? 'medium' : 'bold' }} text-gray-700 leading-relaxed">
+                                    {{ $notif->pesan }}
+                                </p>
+                                <p class="text-[10px] text-gray-400 font-bold mt-1 uppercase tracking-wider">
+                                    {{ $notif->formatted_waktu }}
+                                </p>
+                            </div>
+
+                            <!-- Unread dot -->
+                            @if(!$notif->is_read)
+                                <div class="flex-shrink-0 mt-1.5">
+                                    <div class="w-2 h-2 rounded-full bg-[#4F6F52]"></div>
+                                </div>
+                            @endif
+                        </div>
+                    @empty
+                        <div class="flex flex-col items-center justify-center py-12 gap-3">
+                            <div class="w-12 h-12 bg-gray-50 rounded-2xl flex items-center justify-center text-gray-300">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                            </div>
+                            <p class="text-xs text-gray-400 font-bold uppercase tracking-widest">Tidak ada notifikasi</p>
+                        </div>
+                    @endforelse
+                </div>
+
+                <!-- Footer -->
+                @if($notifikasis->isNotEmpty())
+                    <div class="px-6 py-4 border-t border-gray-50 bg-gray-50/30">
+                        <p class="text-center text-[10px] text-gray-400 font-bold uppercase tracking-widest">Menampilkan 10 notifikasi terbaru</p>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        <!-- PROFILE -->
+        <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 pl-6 border-l border-gray-100 group hover:opacity-80 transition-opacity">
+            <div class="text-right">
+                <p class="text-sm font-bold text-gray-800 group-hover:text-[#4F6F52] transition-colors">{{ $user->nama }}</p>
+                <p class="text-[10px] text-gray-500 uppercase tracking-wider">
+                    {{ $user->role->role_name }}
+                </p>
+            </div>
+
+            @if($user->foto_profile)
+                <img src="{{ asset('storage/' . $user->foto_profile) }}"
+                     class="w-10 h-10 rounded-full object-cover border-2 border-[#4F6F52]/30 shadow-sm group-hover:border-[#4F6F52] transition-all">
+            @else
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#4F6F52] to-[#1A3636] text-white flex items-center justify-center font-bold text-sm shadow-sm group-hover:shadow-md transition-all">
+                    {{ strtoupper(substr($user->nama, 0, 1)) }}
+                </div>
+            @endif
+        </a>
+
+    </div>
 </div>
 
 <!-- CARD STATISTIK -->
-<div class="grid grid-cols-3 gap-3 mb-5">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
 
-    <div class="bg-white px-4 py-3 rounded-xl border border-gray-100 flex items-center justify-between">
+    <!-- Card 1: Total Kelompok -->
+    <div class="bg-white p-5 rounded-2xl border border-emerald-500 shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
         <div>
-            <p class="text-xs text-gray-500 mb-1">Total Kelompok</p>
-            <h2 class="text-2xl font-medium text-gray-800">25</h2>
-        </div>
-        <div class="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center text-green-700">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/>
-            </svg>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Total Kelompok</span>
+            <h2 class="text-2xl font-black text-[#1A3636] tracking-tight">{{ $totalKelompok }} <span class="text-xs font-bold text-slate-400">Kelompok</span></h2>
         </div>
     </div>
 
-    <div class="bg-white px-4 py-3 rounded-xl border border-gray-100 flex items-center justify-between">
+    <!-- Card 2: Total Penyuluh -->
+    <div class="bg-white p-5 rounded-2xl border border-teal-500 shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
         <div>
-            <p class="text-xs text-gray-500 mb-1">Total Penyuluh</p>
-            <h2 class="text-2xl font-medium text-gray-800">10</h2>
-        </div>
-        <div class="w-9 h-9 rounded-lg bg-teal-50 flex items-center justify-center text-teal-700">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-            </svg>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Total Penyuluh</span>
+            <h2 class="text-2xl font-black text-[#1A3636] tracking-tight">{{ $totalPenyuluh }} <span class="text-xs font-bold text-slate-400">Orang</span></h2>
         </div>
     </div>
 
-    <div class="bg-white px-4 py-3 rounded-xl border border-gray-100 flex items-center justify-between">
+    <!-- Card 3: Laporan Valid -->
+    <div class="bg-white p-5 rounded-2xl border border-blue-500 shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
         <div>
-            <p class="text-xs text-gray-500 mb-1">Laporan Periode Ini</p>
-            <h2 class="text-2xl font-medium text-gray-800" id="cLaporan">50</h2>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Laporan Valid</span>
+            <h2 class="text-2xl font-black text-[#1A3636] tracking-tight" id="cLaporan">{{ $totalLaporanValid }} <span class="text-xs font-bold text-slate-400">Laporan</span></h2>
         </div>
-        <div class="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center text-blue-700">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-            </svg>
+    </div>
+
+    <!-- Card 4: Total Produksi Valid -->
+    <div class="bg-white p-5 rounded-2xl border border-green-600 shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
+        <div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Total Produksi Valid</span>
+            <h2 class="text-2xl font-black text-[#1A3636] tracking-tight">{{ number_format($totalProduksi, 0, ',', '.') }} <span class="text-xs font-bold text-slate-400">kg</span></h2>
+        </div>
+    </div>
+
+    <!-- Card 5: Total Pengunjung -->
+    <div class="bg-white p-5 rounded-2xl border border-amber-500 shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
+        <div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Total Pengunjung</span>
+            <h2 class="text-2xl font-black text-[#1A3636] tracking-tight">{{ number_format($totalPengunjung, 0, ',', '.') }} <span class="text-xs font-bold text-slate-400">Orang</span></h2>
         </div>
     </div>
 
 </div>
 
-<!-- DUA GRAFIK -->
-<div class="grid grid-cols-2 gap-4">
+{{-- GRAFIK PRODUKSI & DETAIL KOMODITAS --}}
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
 
-    <!-- GRAFIK PRODUK -->
-    <div class="bg-white p-4 rounded-xl border border-gray-100">
-        <h3 class="text-sm font-medium text-gray-800 mb-0.5">Grafik Laporan Produk</h3>
-        <p class="text-xs text-gray-400 mb-3">Jumlah laporan produk per periode.</p>
-        <div class="flex gap-3 mb-3">
-            <span class="flex items-center gap-1.5 text-xs text-gray-500">
-                <span class="w-2 h-2 rounded-sm bg-[#3B6D11] inline-block"></span>Produk Hutan
-            </span>
-            <span class="flex items-center gap-1.5 text-xs text-gray-500">
-                <span class="w-2 h-2 rounded-sm bg-[#97C459] inline-block"></span>Produk Olahan
-            </span>
+    <!-- PRODUK KELOMPOK (GRAFIK) -->
+    <div class="xl:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col justify-between">
+
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
+            <div>
+                <h2 class="text-lg font-bold text-[#1A3636]">
+                    Produk & Akumulasi Hasil Produksi
+                </h2>
+                <p class="text-xs text-gray-400 mt-0.5">
+                    Grafik akumulasi hasil produksi dan target dari seluruh kelompok binaan.
+                </p>
+            </div>
+            
+            <!-- FILTER DUA ARAH (TAHUN & BULAN) KHUSUS BAGIAN GRAFIK -->
+            <form method="GET" action="{{ route('kphl.dashboard') }}" class="flex items-center gap-2">
+                <!-- Filter Tahun -->
+                <select name="chart_year" onchange="this.form.submit()" class="text-xs font-bold text-gray-700 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#4F6F52]/20 cursor-pointer shadow-sm">
+                    @foreach($availableYears as $year)
+                        <option value="{{ $year }}" {{ $selectedYear == $year ? 'selected' : '' }}>Tahun {{ $year }}</option>
+                    @endforeach
+                    <option value="all" {{ $selectedYear == 'all' ? 'selected' : '' }}>Semua Tahun</option>
+                </select>
+
+                <!-- Filter Bulan -->
+                <select name="chart_month" onchange="this.form.submit()" class="text-xs font-bold text-gray-700 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#4F6F52]/20 cursor-pointer shadow-sm">
+                    <option value="all" {{ $selectedMonth == 'all' ? 'selected' : '' }}>Semua Bulan</option>
+                    @foreach([
+                        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                    ] as $mNum => $mName)
+                        <option value="{{ $mNum }}" {{ $selectedMonth == $mNum ? 'selected' : '' }}>{{ $mName }}</option>
+                    @endforeach
+                </select>
+            </form>
         </div>
-        <div style="position:relative; height:160px;">
-            <canvas id="chartProduk"></canvas>
+
+        <!-- Legend & Subtitle Info -->
+        <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-gray-600 mb-6 bg-gray-50/70 p-3 rounded-xl border border-gray-100/80">
+            <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded bg-gradient-to-t from-[#1F3D2B] to-[#4F6F52] inline-block shadow-sm"></span>
+                <span class="text-gray-700 font-bold">Total Produksi Tervalidasi</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded bg-slate-300 inline-block shadow-sm"></span>
+                <span class="text-gray-600 font-bold">% Produksi Terrealisasi</span>
+            </div>
+            <span class="text-[11px] text-gray-400 font-normal italic ml-auto">(Untuk produk tanpa target, hanya total produksi ditampilkan)</span>
         </div>
+
+        <!-- Custom Chart Representation with Y-Axis -->
+        @php
+            $maxValData = (float)$maxJumlah;
+            if ($maxValData <= 0) {
+                $ceilMax = 40;
+            } else {
+                $magnitude = pow(10, floor(log10($maxValData)));
+                $normalized = $maxValData / $magnitude;
+                if ($normalized <= 1.5) {
+                    $ceilMax = 1.5 * $magnitude;
+                } elseif ($normalized <= 2) {
+                    $ceilMax = 2 * $magnitude;
+                } elseif ($normalized <= 5) {
+                    $ceilMax = 5 * $magnitude;
+                } else {
+                    $ceilMax = 10 * $magnitude;
+                }
+            }
+            $step = $ceilMax / 4;
+        @endphp
+        <div class="flex items-stretch -ml-6">
+            <!-- Y-Axis Title & Labels -->
+            <div class="flex items-center shrink-0">
+                <div class="w-6 flex items-center justify-center">
+                    <span class="text-[9px] font-extrabold text-gray-500 uppercase tracking-widest -rotate-90 whitespace-nowrap origin-center">Jumlah Produksi (Absolute)</span>
+                </div>
+                <div class="flex flex-col justify-between text-[11px] font-bold text-gray-500 h-80 py-0 text-right pr-1.5 min-w-[28px]">
+                    <span>{{ number_format($ceilMax, 0, ',', '.') }}</span>
+                    <span>{{ number_format($step * 3, 0, ',', '.') }}</span>
+                    <span>{{ number_format($step * 2, 0, ',', '.') }}</span>
+                    <span>{{ number_format($step * 1, 0, ',', '.') }}</span>
+                    <span>0</span>
+                </div>
+            </div>
+
+            <!-- Chart Wrapper -->
+            <div class="flex-1 flex flex-col min-w-0">
+                <!-- Main Chart Area -->
+                <div class="relative h-80 border-b-2 border-l-2 border-gray-400 overflow-hidden rounded-bl-sm">
+                    <!-- Gridlines -->
+                    <div class="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                        <div class="border-t border-gray-200/80 w-full h-0"></div>
+                        <div class="border-t border-gray-100 w-full h-0"></div>
+                        <div class="border-t border-gray-100 w-full h-0"></div>
+                        <div class="border-t border-gray-100 w-full h-0"></div>
+                        <div class="border-t-2 border-gray-400 w-full h-0"></div>
+                    </div>
+                    
+                    <!-- Bars Container -->
+                    <div class="relative z-10 h-full flex items-end justify-start gap-8 pl-2 pr-4">
+                        @forelse($laporanPerProduk as $prodStat)
+                            @php
+                                $prodVal = (float)$prodStat->total_produksi;
+                                $targetVal = (float)$prodStat->total_target;
+                                $hasTarget = ($prodStat->indikator_pelaporan === 'target') && $targetVal > 0;
+                                $pct = $hasTarget ? round(($prodVal / $targetVal) * 100, 1) : 0;
+
+                                $prodH = $ceilMax > 0 ? min(100, ($prodVal / $ceilMax) * 100) : 0;
+                                $targetH = $hasTarget && $ceilMax > 0 ? min(100, ($targetVal / $ceilMax) * 100) : 0;
+
+                                $satuanRaw = $prodStat->satuan ?? 'SATUAN';
+                                $satuanLabel = (strtolower($satuanRaw) === 'm3') ? 'm³' : strtoupper($satuanRaw);
+                            @endphp
+
+                            <!-- Bar Group Item -->
+                            <div class="flex flex-col items-center group/bar cursor-pointer select-none shrink-0"
+                                 onclick="showRincianKomoditas({{ json_encode($prodStat) }})"
+                                 title="Klik untuk melihat rincian {{ $prodStat->nama_produk }}">
+                                
+                                <div class="flex items-end gap-1.5 h-full">
+                                    <!-- Bar 1: Total Produksi -->
+                                    <div class="w-11 bg-gradient-to-t from-[#1F3D2B] via-[#2D5238] to-[#4F6F52] rounded-t-xl transition-all duration-300 group-hover/bar:brightness-110 flex flex-col justify-between items-center py-2 text-white shadow-sm border-t border-x border-[#4F6F52]/40"
+                                         style="height: {{ max($prodH, 12) }}%;">
+                                        <span class="text-xs font-black drop-shadow-sm">{{ number_format($prodVal, 0, ',', '.') }}</span>
+                                        <span class="text-[8px] font-extrabold uppercase opacity-90 tracking-wider leading-none">{{ $satuanLabel }}</span>
+                                    </div>
+
+                                    <!-- Bar 2: % Realisasi (Jika Ada Target) -->
+                                    @if($hasTarget)
+                                        <div class="w-11 bg-slate-300 border-t border-x border-slate-400/50 rounded-t-xl transition-all duration-300 group-hover/bar:bg-slate-400/80 flex flex-col justify-center items-center py-2 text-slate-800 shadow-sm"
+                                             style="height: {{ max($targetH, 12) }}%;">
+                                            <span class="text-xs font-black leading-tight">{{ $pct }}%</span>
+                                            <span class="text-[8px] font-black uppercase tracking-wider text-slate-600">TARGET</span>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        @empty
+                            <div class="w-full h-full flex flex-col items-center justify-center text-gray-400 gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                                </svg>
+                                <span class="text-xs font-bold">Belum ada data laporan tervalidasi pada periode ini</span>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+
+                <!-- X-Axis Labels (Aligned exactly under bars) -->
+                <div class="flex items-start justify-start gap-8 pl-2 pr-4 pt-2 min-h-[3rem]">
+                    @foreach($laporanPerProduk as $prodStat)
+                        @php
+                            $hasTarget = ($prodStat->indikator_pelaporan === 'target') && ((float)$prodStat->total_target > 0);
+                            $satuanRaw = $prodStat->satuan ?? 'SATUAN';
+                            $satuanLabel = (strtolower($satuanRaw) === 'm3') ? 'm³' : strtoupper($satuanRaw);
+                        @endphp
+                        <div class="{{ $hasTarget ? 'w-[5.75rem]' : 'w-11' }} text-center shrink-0"
+                             onclick="showRincianKomoditas({{ json_encode($prodStat) }})">
+                            <span class="text-xs font-black text-[#1A3636] block leading-tight hover:text-[#4F6F52] cursor-pointer transition-colors">
+                                {{ strtolower($prodStat->nama_produk) }}
+                            </span>
+                            <span class="text-[9px] text-gray-400 font-bold uppercase tracking-wider block mt-0.5">
+                                ({{ $satuanLabel }})
+                            </span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
     </div>
 
-    <!-- GRAFIK WISATA -->
-    <div class="bg-white p-4 rounded-xl border border-gray-100">
-        <h3 class="text-sm font-medium text-gray-800 mb-0.5">Grafik Laporan Wisata</h3>
-        <p class="text-xs text-gray-400 mb-3">Jumlah laporan wisata per periode.</p>
-        <div class="flex gap-3 mb-3">
-            <span class="flex items-center gap-1.5 text-xs text-gray-500">
-                <span class="w-2 h-2 rounded-sm bg-[#185FA5] inline-block"></span>Wisata Alam
-            </span>
-            <span class="flex items-center gap-1.5 text-xs text-gray-500">
-                <span class="w-2 h-2 rounded-sm bg-[#85B7EB] inline-block"></span>Wisata Edukasi
-            </span>
-        </div>
-        <div style="position:relative; height:160px;">
-            <canvas id="chartWisata"></canvas>
+    <!-- RINCIAN KOMODITAS SIDEBAR -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col justify-between">
+        <div>
+            <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-widest text-[#4F6F52]">DETAIL KOMODITAS</span>
+                    <h2 id="sideRincianTitle" class="text-base font-bold text-[#1A3636] mt-0.5">
+                        Rincian Produksi
+                    </h2>
+                </div>
+                <span id="sideRincianTotalBadge" class="text-xs font-black text-white bg-[#4F6F52] px-2.5 py-1 rounded-xl shadow-sm">
+                    Klik Grafik
+                </span>
+            </div>
+
+            <!-- Empty State / Default Info -->
+            <div id="sideRincianEmpty" class="flex flex-col items-center justify-center py-16 text-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#4F6F52] flex items-center justify-center border border-emerald-100/60">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-gray-700">Pilih Komoditas pada Grafik</p>
+                    <p class="text-[11px] text-gray-400 mt-1 max-w-[200px] leading-relaxed">
+                        Klik salah satu batang diagram komoditas di samping untuk melihat rincian per kelompok binaan.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Content Body (Hidden by default until clicked) -->
+            <div id="sideRincianContent" class="hidden space-y-4">
+                <!-- Total Card -->
+                <div class="bg-emerald-50/80 border border-emerald-200/70 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <p class="text-[9px] font-extrabold text-emerald-800 uppercase tracking-wider">Total Akumulasi</p>
+                        <h4 id="sideRincianTotalText" class="text-xl font-black text-[#1A3636] mt-0.5">0</h4>
+                    </div>
+                    <div class="w-8 h-8 rounded-xl bg-[#4F6F52] text-white flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13l4 4L19 7" /></svg>
+                    </div>
+                </div>
+
+                <!-- List Kelompok Table -->
+                <div class="border border-gray-150 rounded-2xl overflow-hidden max-h-80 overflow-y-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-gray-50 border-b border-gray-200 text-[9px] font-black uppercase text-gray-500 tracking-wider">
+                            <tr>
+                                <th class="py-2.5 px-3">Kelompok Binaan</th>
+                                <th class="py-2.5 px-3 text-right">Produksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sideRincianBody" class="divide-y divide-gray-100">
+                            <!-- Dynamic JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -126,92 +431,259 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-const dataTriwulan = {
-    labels: ['TW I', 'TW II', 'TW III', 'TW IV'],
-    produk: [[18,9],[22,11],[15,8],[20,10]],
-    wisata: [[12,6],[16,8],[10,5],[14,7]],
-};
-const dataTahunan = {
-    labels: ['2022','2023','2024','2025','2026'],
-    produk: [[45,22],[60,30],[72,38],[85,44],[50,28]],
-    wisata: [[30,15],[40,20],[55,25],[65,30],[38,18]],
-};
+function showRincianKomoditas(stat) {
+    const emptyState = document.getElementById('sideRincianEmpty');
+    const contentState = document.getElementById('sideRincianContent');
+    const title = document.getElementById('sideRincianTitle');
+    const totalBadge = document.getElementById('sideRincianTotalBadge');
+    const totalText = document.getElementById('sideRincianTotalText');
+    const tbody = document.getElementById('sideRincianBody');
 
-const baseOpts = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-        x: { stacked: true, grid: { display: false }, border: { display: false }, ticks: { color: '#9ca3af', font: { size: 11 } } },
-        y: { stacked: true, grid: { color: 'rgba(0,0,0,0.04)' }, border: { display: false }, ticks: { color: '#9ca3af', font: { size: 11 } } }
-    }
-};
+    if (!emptyState || !contentState) return;
 
-const chartP = new Chart(document.getElementById('chartProduk'), {
-    type: 'bar', options: baseOpts,
-    data: { labels: [], datasets: [
-        { label: 'Produk Hutan', data: [], backgroundColor: '#3B6D11', borderRadius: 4, borderSkipped: false },
-        { label: 'Produk Olahan', data: [], backgroundColor: '#97C459', borderRadius: 4, borderSkipped: false }
-    ]}
-});
+    emptyState.classList.add('hidden');
+    contentState.classList.remove('hidden');
 
-const chartW = new Chart(document.getElementById('chartWisata'), {
-    type: 'bar', options: baseOpts,
-    data: { labels: [], datasets: [
-        { label: 'Wisata Alam', data: [], backgroundColor: '#185FA5', borderRadius: 4, borderSkipped: false },
-        { label: 'Wisata Edukasi', data: [], backgroundColor: '#85B7EB', borderRadius: 4, borderSkipped: false }
-    ]}
-});
-
-function updatePeriodSelects(type) {
-    const sel = document.getElementById('sortVal');
-    sel.innerHTML = '';
-    if (type === 'triwulan') {
-        [['tw1-2026','TW I 2026'],['tw2-2026','TW II 2026'],['tw3-2026','TW III 2026'],['tw4-2026','TW IV 2026'],
-         ['tw1-2025','TW I 2025'],['tw2-2025','TW II 2025'],['tw3-2025','TW III 2025'],['tw4-2025','TW IV 2025']]
-        .forEach(([v,l]) => sel.add(new Option(l, v)));
+    const namaProduk = stat.nama_produk || 'Produk';
+    let satuan = stat.satuan || 'Satuan';
+    if (satuan.toLowerCase() === 'm3') {
+        satuan = 'm³';
     } else {
-        ['2026','2025','2024','2023','2022'].forEach(y => sel.add(new Option(y, y)));
+        satuan = satuan.toUpperCase();
+    }
+    const totalProd = parseFloat(stat.total_produksi || 0);
+
+    title.innerText = namaProduk;
+    totalBadge.innerText = `${totalProd.toLocaleString('id-ID')} ${satuan}`;
+    totalText.innerText = `${totalProd.toLocaleString('id-ID')} ${satuan}`;
+
+    tbody.innerHTML = '';
+    const rincianList = stat.rincian_kelompok || [];
+
+    if (rincianList.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="2" class="py-6 px-3 text-center text-xs text-gray-400 font-medium">
+                    Belum ada kelompok yang melaporkan produk ini
+                </td>
+            </tr>
+        `;
+    } else {
+        rincianList.forEach(item => {
+            const prodVal = parseFloat(item.total_produksi_kelompok || 0);
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-gray-50/80 transition-colors';
+            tr.innerHTML = `
+                <td class="py-2.5 px-3 text-xs font-bold text-gray-700 truncate max-w-[150px]" title="${item.nama_usaha}">
+                    ${item.nama_usaha}
+                </td>
+                <td class="py-2.5 px-3 text-xs font-black text-right text-[#1A3636]">
+                    ${prodVal.toLocaleString('id-ID')} <span class="text-[9px] font-bold text-gray-400 uppercase">${satuan}</span>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+}
+</script>
+
+<script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+<script>
+function markAsRead(notifId, el) {
+    if (el.dataset.read === 'true') return;
+    
+    fetch(`/notifikasi/${notifId}/read`, {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}',
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+        }
+    }).then(res => {
+        if (res.ok) {
+            el.dataset.read = 'true';
+            el.classList.add('opacity-60');
+            
+            // Update visual - remove green dot
+            const dot = el.querySelector('[class*="bg-\\\\[\\\\#4F6F52\\\\]"]');
+            if (dot) dot.remove();
+            
+            // Update badge count
+            const badgeEl = document.querySelector('button[class*="relative"] [class*="bg-red-500"]');
+            if (badgeEl) {
+                const currentText = badgeEl.textContent.trim();
+                const current = currentText === '9+' ? 10 : parseInt(currentText) || 0;
+                
+                if (current <= 1) {
+                    badgeEl.remove();
+                } else {
+                    badgeEl.textContent = (current - 1) > 9 ? '9+' : (current - 1);
+                }
+            }
+
+            // Update header subtext
+            setTimeout(recalculateUnreadCount, 50);
+        }
+    }).catch(err => console.error('Error marking notification as read:', err));
+}
+
+function recalculateUnreadCount() {
+    const headerSubText = document.getElementById('unread-notif-count');
+    if (headerSubText) {
+        const unreadItemsCount = document.querySelectorAll('.notif-item:not([class*="opacity-60"])').length;
+        if (unreadItemsCount > 0) {
+            headerSubText.textContent = unreadItemsCount + ' belum dibaca';
+        } else {
+            headerSubText.textContent = 'Semua sudah dibaca';
+        }
     }
 }
 
-function updateCharts() {
-    const type = document.getElementById('sortType').value;
-    const src = type === 'triwulan' ? dataTriwulan : dataTahunan;
+// Initialize Pusher Client Listener
+const pusherKey = '{{ env("PUSHER_APP_KEY") }}';
+const pusherCluster = '{{ env("PUSHER_APP_CLUSTER") }}';
 
-    chartP.data.labels = src.labels;
-    chartP.data.datasets[0].data = src.produk.map(d => d[0]);
-    chartP.data.datasets[1].data = src.produk.map(d => d[1]);
-    chartP.update();
-
-    chartW.data.labels = src.labels;
-    chartW.data.datasets[0].data = src.wisata.map(d => d[0]);
-    chartW.data.datasets[1].data = src.wisata.map(d => d[1]);
-    chartW.update();
-
-    const total = src.produk.flat().concat(src.wisata.flat()).reduce((a, b) => a + b, 0);
-    document.getElementById('cLaporan').textContent = total;
-}
-
-function downloadLaporan() {
-    const type = document.getElementById('sortType').value;
-    const val = document.getElementById('sortVal').value;
-    const src = type === 'triwulan' ? dataTriwulan : dataTahunan;
-
-    let csv = 'Periode,Produk Hutan,Produk Olahan,Wisata Alam,Wisata Edukasi\n';
-    src.labels.forEach((l, i) => {
-        csv += [l, src.produk[i][0], src.produk[i][1], src.wisata[i][0], src.wisata[i][1]].join(',') + '\n';
+if (pusherKey) {
+    const pusher = new Pusher(pusherKey, {
+        cluster: pusherCluster || 'mt1',
+        channelAuthorization: {
+            endpoint: '/broadcasting/auth',
+            headers: {
+                'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}'
+            }
+        }
     });
 
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    a.download = 'laporan_kphl_' + type + '_' + val + '.csv';
-    a.click();
+    const channel = pusher.subscribe('private-App.Models.User.{{ auth()->user()->user_id }}');
+    channel.bind('notification.sent', function(data) {
+        // 1. Prepend to notification list dropdown
+        const notifList = document.querySelector('.max-h-80');
+        if (notifList) {
+            // Remove empty placeholder
+            const placeholder = notifList.querySelector('.py-12');
+            if (placeholder) placeholder.remove();
+
+            const newNotif = document.createElement('div');
+            newNotif.className = 'flex gap-4 px-6 py-4 hover:bg-gray-50/70 transition-all duration-200 cursor-pointer notif-item';
+            newNotif.dataset.id = data.notifikasi_id;
+            newNotif.onclick = function() { markAsRead(data.notifikasi_id, this); };
+
+            newNotif.innerHTML = `
+                <!-- Icon -->
+                <div class="flex-shrink-0 mt-0.5">
+                    <div class="w-8 h-8 rounded-xl bg-[#4F6F52]/10 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#4F6F52]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-bold text-gray-700 leading-relaxed">
+                        ${data.pesan}
+                    </p>
+                    <p class="text-[10px] text-gray-400 font-bold mt-1 uppercase tracking-wider">
+                        ${data.created_at_humans || 'baru saja'}
+                    </p>
+                </div>
+
+                <!-- Unread dot -->
+                <div class="flex-shrink-0 mt-1.5">
+                    <div class="w-2 h-2 rounded-full bg-[#4F6F52]"></div>
+                </div>
+            `;
+
+            notifList.insertBefore(newNotif, notifList.firstChild);
+
+            // Limit elements to 10 items
+            while (notifList.children.length > 10) {
+                notifList.removeChild(notifList.lastChild);
+            }
+        }
+
+        // 2. Update Bell Badge count
+        const bellBtn = document.querySelector('button[class*="relative"]');
+        if (bellBtn) {
+            let badge = bellBtn.querySelector('[class*="bg-red-500"]');
+            if (!badge) {
+                badge = document.createElement('span');
+                badge.className = 'absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[9px] font-black min-w-[18px] h-[18px] flex items-center justify-center rounded-full border-2 border-white leading-none px-1 animate-pulse';
+                bellBtn.appendChild(badge);
+                badge.textContent = '1';
+            } else {
+                const currentText = badge.textContent.trim();
+                const current = currentText === '9+' ? 10 : parseInt(currentText) || 0;
+                badge.textContent = (current + 1) > 9 ? '9+' : (current + 1);
+            }
+        }
+
+        // 3. Update Dropdown count text
+        recalculateUnreadCount();
+
+        // 4. Show Toast Notification
+        showToastNotification(data.pesan);
+    });
 }
 
-updatePeriodSelects('triwulan');
-updateCharts();
+function showToastNotification(message) {
+    let container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none';
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = 'bg-white/95 backdrop-blur border border-gray-150 border-l-4 border-l-[#4F6F52] shadow-2xl rounded-2xl p-4 flex gap-3 transform translate-y-10 opacity-0 transition-all duration-500 ease-out pointer-events-auto cursor-pointer';
+    toast.innerHTML = `
+        <div class="flex-shrink-0">
+            <div class="w-8 h-8 rounded-xl bg-[#4F6F52]/10 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#4F6F52]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+            </div>
+        </div>
+        <div class="flex-1 min-w-0">
+            <h4 class="text-xs font-black text-gray-800 uppercase tracking-wider mb-0.5">Notifikasi Baru</h4>
+            <p class="text-xs text-gray-600 leading-relaxed">${message}</p>
+        </div>
+        <button class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors self-start">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+        </button>
+    `;
+
+    toast.querySelector('button').addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeToast(toast);
+    });
+
+    toast.addEventListener('click', () => {
+        const bellBtn = document.querySelector('button[class*="relative"]');
+        if (bellBtn) {
+            bellBtn.click();
+        }
+        removeToast(toast);
+    });
+
+    container.appendChild(toast);
+
+    requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-10', 'opacity-0');
+    });
+
+    setTimeout(() => {
+        removeToast(toast);
+    }, 5000);
+
+    function removeToast(el) {
+        el.classList.add('translate-y-[-10px]', 'opacity-0');
+        el.addEventListener('transitionend', () => {
+            el.remove();
+        });
+    }
+}
 </script>
 @endpush

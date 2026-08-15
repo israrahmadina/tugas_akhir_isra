@@ -29,13 +29,47 @@ class PenyuluhController extends Controller
         $role = Role::where('role_name', 'Penyuluh')->first();
 
         $request->validate([
-            'nama' => 'required|string|max:100',
-            'email' => 'required|string|email|max:100|unique:user',
-            'password' => 'required|string|min:6',
-            'foto_profile' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'nip_penyuluh' => 'required|string|max:10|unique:penyuluh,nip_penyuluh',
-            'jabatan' => 'required|string|max:255',
-            'contact_person' => 'nullable|string|max:15',
+            'nama'          => 'required|string|max:100',
+            'email'         => 'required|string|email|max:100|unique:user',
+            'password'      => 'required|string|min:8|confirmed',
+            'foto_profile'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'nip_penyuluh'  => 'required|numeric|digits:18|unique:penyuluh,nip_penyuluh',
+            'kode_penyuluh' => [
+                'required',
+                'string',
+                'max:5',
+                'unique:penyuluh,kode_penyuluh',
+                function ($attribute, $value, $fail) {
+                    if (\App\Models\Lembaga::where('kode_lembaga', strtoupper($value))->exists()) {
+                        $fail('Kode penyuluh tidak boleh sama dengan kode lembaga.');
+                    }
+                }
+            ],
+            'jabatan'       => 'required|in:Pemula,Terampil,Mahir,Penyelia,Ahli Pertama,Ahli Muda,Ahli Madya,Ahli Utama',
+            'contact_person'=> 'nullable|numeric|digits_between:10,15',
+        ], [
+            'nama.required'          => 'Nama lengkap wajib diisi.',
+            'nama.max'               => 'Nama lengkap maksimal 100 karakter.',
+            'email.required'         => 'Email wajib diisi.',
+            'email.email'            => 'Format email tidak valid.',
+            'email.max'              => 'Email maksimal 100 karakter.',
+            'email.unique'           => 'Email sudah terdaftar.',
+            'password.required'      => 'Password wajib diisi.',
+            'password.min'           => 'Password minimal harus 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak sesuai.',
+            'foto_profile.image'     => 'Foto profil harus berupa gambar.',
+            'foto_profile.mimes'     => 'Foto profil harus berformat: jpg, jpeg, png, webp.',
+            'foto_profile.max'       => 'Ukuran foto profil maksimal 2MB.',
+            'nip_penyuluh.required'  => 'NIP wajib diisi.',
+            'nip_penyuluh.numeric'   => 'NIP hanya boleh berisi angka.',
+            'nip_penyuluh.digits'    => 'NIP harus berisi tepat 18 angka.',
+            'nip_penyuluh.unique'    => 'NIP sudah terdaftar.',
+            'kode_penyuluh.required' => 'Kode penyuluh wajib diisi.',
+            'kode_penyuluh.max'      => 'Kode penyuluh maksimal 5 karakter.',
+            'kode_penyuluh.unique'   => 'Kode penyuluh sudah terdaftar.',
+            'jabatan.required'       => 'Jabatan wajib diisi.',
+            'contact_person.numeric' => 'Nomor HP hanya boleh berisi angka.',
+            'contact_person.digits_between' => 'Nomor HP harus berisi antara 10 sampai 15 angka.',
         ]);
 
         DB::beginTransaction();
@@ -51,13 +85,14 @@ class PenyuluhController extends Controller
                 'password' => Hash::make($request->password),
                 'role_id' => $role->role_id,
                 'foto_profile' => $fotoPath,
-                'jabatan' => $request->jabatan,
                 'contact_person' => $request->contact_person,
             ]);
 
             Penyuluh::create([
-                'nip_penyuluh' => $request->nip_penyuluh,
-                'user_id' => $user->user_id,
+                'nip_penyuluh'  => $request->nip_penyuluh,
+                'user_id'       => $user->user_id,
+                'kode_penyuluh' => $request->kode_penyuluh,
+                'jabatan'       => $request->jabatan,
             ]);
 
             DB::commit();
@@ -77,23 +112,58 @@ class PenyuluhController extends Controller
         $penyuluh = Penyuluh::where('user_id', $id)->first();
 
         $request->validate([
-            'nama' => 'required|string|max:100',
-            'email' => 'required|string|email|max:100|unique:user,email,' . $id . ',user_id',
-            'nip_penyuluh' => 'required|string|max:10|unique:penyuluh,nip_penyuluh,' . ($penyuluh ? $penyuluh->nip_penyuluh : 'NULL') . ',nip_penyuluh',
-            'jabatan' => 'required|string|max:255',
-            'contact_person' => 'nullable|string|max:15',
-            'foto_profile' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'nama'          => 'required|string|max:100',
+            'email'         => 'required|string|email|max:100|unique:user,email,' . $id . ',user_id',
+            'nip_penyuluh'  => 'required|numeric|digits:18|unique:penyuluh,nip_penyuluh,' . ($penyuluh ? $penyuluh->nip_penyuluh : 'NULL') . ',nip_penyuluh',
+            'kode_penyuluh' => [
+                'required',
+                'string',
+                'max:5',
+                'unique:penyuluh,kode_penyuluh,' . ($penyuluh ? $penyuluh->nip_penyuluh : 'NULL') . ',nip_penyuluh',
+                function ($attribute, $value, $fail) {
+                    if (\App\Models\Lembaga::where('kode_lembaga', strtoupper($value))->exists()) {
+                        $fail('Kode penyuluh tidak boleh sama dengan kode lembaga.');
+                    }
+                }
+            ],
+            'jabatan'       => 'required|in:Pemula,Terampil,Mahir,Penyelia,Ahli Pertama,Ahli Muda,Ahli Madya,Ahli Utama',
+            'contact_person'=> 'nullable|numeric|digits_between:10,15',
+            'foto_profile'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ], [
+            'nama.required'          => 'Nama lengkap wajib diisi.',
+            'nama.max'               => 'Nama lengkap maksimal 100 karakter.',
+            'email.required'         => 'Email wajib diisi.',
+            'email.email'            => 'Format email tidak valid.',
+            'email.max'              => 'Email maksimal 100 karakter.',
+            'email.unique'           => 'Email sudah terdaftar.',
+            'nip_penyuluh.required'  => 'NIP wajib diisi.',
+            'nip_penyuluh.numeric'   => 'NIP hanya boleh berisi angka.',
+            'nip_penyuluh.digits'    => 'NIP harus berisi tepat 18 angka.',
+            'nip_penyuluh.unique'    => 'NIP sudah terdaftar.',
+            'kode_penyuluh.required' => 'Kode penyuluh wajib diisi.',
+            'kode_penyuluh.max'      => 'Kode penyuluh maksimal 5 karakter.',
+            'kode_penyuluh.unique'   => 'Kode penyuluh sudah terdaftar.',
+            'jabatan.required'       => 'Jabatan wajib diisi.',
+            'contact_person.numeric' => 'Nomor HP hanya boleh berisi angka.',
+            'contact_person.digits_between' => 'Nomor HP harus berisi antara 10 sampai 15 angka.',
+            'foto_profile.image'     => 'Foto profil harus berupa gambar.',
+            'foto_profile.mimes'     => 'Foto profil harus berformat: jpg, jpeg, png, webp.',
+            'foto_profile.max'       => 'Ukuran foto profil maksimal 2MB.',
         ]);
 
         $userData = [
             'nama' => $request->nama,
             'email' => $request->email,
-            'jabatan' => $request->jabatan,
             'contact_person' => $request->contact_person,
         ];
 
         if ($request->filled('password')) {
-            $request->validate(['password' => 'string|min:6']);
+            $request->validate([
+                'password' => 'nullable|string|min:8|confirmed',
+            ], [
+                'password.min' => 'Password minimal harus 8 karakter.',
+                'password.confirmed' => 'Konfirmasi password tidak sesuai.',
+            ]);
             $userData['password'] = Hash::make($request->password);
         }
 
@@ -116,18 +186,27 @@ class PenyuluhController extends Controller
             $user->update($userData);
 
             if ($penyuluh) {
-                // If NIP (nip_penyuluh) changed, since it's a primary key, we delete/re-create or update it
+                // Jika NIP berubah (primary key), hapus lalu buat ulang
                 if ($penyuluh->nip_penyuluh !== $request->nip_penyuluh) {
                     $penyuluh->delete();
                     Penyuluh::create([
-                        'nip_penyuluh' => $request->nip_penyuluh,
-                        'user_id' => $user->user_id,
+                        'nip_penyuluh'  => $request->nip_penyuluh,
+                        'user_id'       => $user->user_id,
+                        'kode_penyuluh' => $request->kode_penyuluh,
+                        'jabatan'       => $request->jabatan,
+                    ]);
+                } else {
+                    $penyuluh->update([
+                        'kode_penyuluh' => $request->kode_penyuluh,
+                        'jabatan'       => $request->jabatan,
                     ]);
                 }
             } else {
                 Penyuluh::create([
-                    'nip_penyuluh' => $request->nip_penyuluh,
-                    'user_id' => $user->user_id,
+                    'nip_penyuluh'  => $request->nip_penyuluh,
+                    'user_id'       => $user->user_id,
+                    'kode_penyuluh' => $request->kode_penyuluh,
+                    'jabatan'       => $request->jabatan,
                 ]);
             }
 

@@ -23,12 +23,24 @@ return new class extends Migration
                   ->on('kelompok_usaha')
                   ->onDelete('cascade');
 
-            $table->decimal('jumlah_produksi', 15, 2)->nullable();
-            $table->integer('jumlah_stup')->nullable();
+            $table->string('sub_produk_id', 10);
+            $table->foreign('sub_produk_id')
+                  ->references('sub_produk_id')
+                  ->on('sub_produk')
+                  ->onDelete('cascade');
 
-            $table->enum('status_verifikasi_lembaga', ['pending', 'ditolak', 'diverifikasi'])->default('pending');
+            $table->decimal('jumlah_produksi', 15, 2)->nullable();
+            $table->decimal('target_laporan', 15, 2)->nullable();
+
+            $table->integer('jumlah_stup_awal')->nullable();
+            $table->integer('jumlah_stup')->nullable();
+            $table->integer('jumlah_wna')->nullable();
+            $table->integer('jumlah_wni')->nullable();
+
             $table->enum('status_verifikasi_penyuluh', ['pending', 'ditolak', 'diverifikasi'])->default('pending');
             $table->enum('status_validasi_seksi', ['pending', 'ditolak', 'divalidasi'])->default('pending');
+
+            $table->string('created_by', 10)->nullable();
 
             $table->timestamp('created_at')->nullable();
             $table->timestamp('update_at')->nullable();

@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
-use App\Models\UsahaKelompok;
-use App\Models\Komoditas;
+use App\Models\KelompokUsaha;
+use App\Models\Produk;
 
 class ProdukController extends Controller
 {
@@ -17,11 +17,12 @@ class ProdukController extends Controller
     public function index()
     {
         // AMBIL PRODUK KHUSUS KELOMPOK YANG SEDANG LOGIN
-        $kelompok_id = auth()->user()->kelompokBinaan->kelompok_id;
+        $kelompok = auth()->user()->kelompokBinaan;
+        if ($kelompok) {
+            $kelompok->load('produk');
+        }
         
-        $produks = UsahaKelompok::with('komoditas.kategori')
-            ->where('kelompok_id', $kelompok_id)
-            ->get();
+        $produks = $kelompok ? collect([$kelompok]) : collect();
 
         return view('kelompok.produk', compact('produks'));
     }
@@ -31,9 +32,10 @@ class ProdukController extends Controller
     // =========================
     public function create()
     {
-        $komoditas = Komoditas::with('kategori')->get();
+        $produks = Produk::with('subProduks')->get();
+        $subProduks = \App\Models\SubProduk::with('produk')->get();
 
-        return view('kelompok.tambah_produk', compact('komoditas'));
+        return view('kelompok.tambah_produk', ['produks' => $produks, 'subProduks' => $subProduks]);
     }
 
 
@@ -44,9 +46,9 @@ class ProdukController extends Controller
         // VALIDASI
         $request->validate([
             'nama_usaha' => 'required|string|max:100',
-            'komoditas_id' => 'required|exists:komoditas,komoditas_id',
+            'products' => 'required|array|min:1',
+            'products.*.sub_produk_id' => 'required|string',
             'deskripsi' => 'nullable|string',
-            'gambar_produk' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'provinsi' => 'required|string',
             'provinsi_nama' => 'required|string',
             'kabupaten' => 'required|string',
@@ -58,11 +60,37 @@ class ProdukController extends Controller
             'alamat_detail' => 'required|string',
         ]);
 
-        // UPLOAD GAMBAR
-        $path = null;
-        if ($request->hasFile('gambar_produk')) {
-            $path = $request->file('gambar_produk')->store('produk', 'public');
+        $products = $request->input('products', []);
+        $productFiles = $request->file('products', []);
+
+        $syncedIds = [];
+        $pivotPhotos = [];
+
+        foreach ($products as $index => $prodData) {
+            $selected = $prodData['sub_produk_id'] ?? null;
+            if (!$selected) continue;
+
+            $itemIds = [];
+            if (str_starts_with($selected, 'sub_')) {
+                $itemIds[] = substr($selected, 4);
+            } elseif (str_starts_with($selected, 'prod_')) {
+                $prodId = substr($selected, 5);
+                $itemIds = \App\Models\SubProduk::where('produk_id', $prodId)->pluck('sub_produk_id')->toArray();
+            }
+
+            $photoPath = null;
+            if (isset($productFiles[$index]['foto_produk'])) {
+                $photoPath = $productFiles[$index]['foto_produk']->store('foto_produk', 'public');
+            }
+
+            foreach ($itemIds as $subId) {
+                $syncedIds[] = $subId;
+                if ($photoPath) {
+                    $pivotPhotos[$subId] = $photoPath;
+                }
+            }
         }
+        $syncedIds = array_unique($syncedIds);
 
         // SIMPAN ALAMAT KELOMPOK BINAAN
         $kelompok = auth()->user()->kelompokBinaan;
@@ -86,16 +114,31 @@ class ProdukController extends Controller
             'detail' => $request->alamat_detail,
         ];
         $alamat_json = json_encode($alamat_data);
-        $kelompok->update(['alamat_lengkap' => $alamat_json]);
 
-        // SIMPAN PRODUK
-        UsahaKelompok::create([
-            'kelompok_id' => $kelompok->kelompok_id,
-            'komoditas_id' => $request->komoditas_id,
-            'nama_usaha' => $request->nama_usaha,
-            'deskripsi' => $request->deskripsi,
-            'gambar_produk' => $path,
-        ]);
+        // SIMPAN KELOMPOK USAHA PROFILE
+        if ($kelompok) {
+            $kelompok->update([
+                'nama_usaha' => $request->nama_usaha,
+                'deskripsi' => $request->deskripsi,
+                'alamat_lengkap' => $alamat_json,
+            ]);
+        } else {
+            $kelompok = KelompokUsaha::create([
+                'user_id' => auth()->user()->user_id,
+                'nama_usaha' => $request->nama_usaha,
+                'deskripsi' => $request->deskripsi,
+                'alamat_lengkap' => $alamat_json,
+            ]);
+        }
+
+        if ($kelompok && !empty($syncedIds)) {
+            $kelompok->subProduks()->sync($syncedIds);
+            
+            // Simpan foto_produk ke pivot
+            foreach ($pivotPhotos as $subId => $path) {
+                $kelompok->subProduks()->updateExistingPivot($subId, ['foto_produk' => $path]);
+            }
+        }
 
         return redirect()->route('kelompok.produk')
             ->with('success', 'Produk berhasil ditambahkan');
@@ -106,16 +149,17 @@ class ProdukController extends Controller
     // =========================
     public function edit($id)
     {
-        $produk = UsahaKelompok::findOrFail($id);
+        $produk = KelompokUsaha::findOrFail($id);
 
         // Pastikan hanya bisa edit produk sendiri
         if ($produk->kelompok_id !== auth()->user()->kelompokBinaan->kelompok_id) {
             abort(403);
         }
 
-        $komoditas = Komoditas::with('kategori')->get();
+        $produks = Produk::with('subProduks')->get();
+        $subProduks = \App\Models\SubProduk::with('produk')->get();
 
-        return view('kelompok.edit_produk', compact('produk', 'komoditas'));
+        return view('kelompok.edit_produk', ['produk' => $produk, 'produks' => $produks, 'subProduks' => $subProduks]);
     }
 
     // =========================
@@ -123,7 +167,7 @@ class ProdukController extends Controller
     // =========================
     public function update(Request $request, $id)
     {
-        $produk = UsahaKelompok::findOrFail($id);
+        $produk = KelompokUsaha::findOrFail($id);
 
         // Pastikan hanya bisa update produk sendiri
         $kelompok = auth()->user()->kelompokBinaan;
@@ -133,9 +177,9 @@ class ProdukController extends Controller
 
         $request->validate([
             'nama_usaha' => 'required|string|max:100',
-            'komoditas_id' => 'required|exists:komoditas,komoditas_id',
+            'products' => 'required|array|min:1',
+            'products.*.sub_produk_id' => 'required|string',
             'deskripsi' => 'nullable|string',
-            'gambar_produk' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'provinsi' => 'required|string',
             'provinsi_nama' => 'required|string',
             'kabupaten' => 'required|string',
@@ -146,6 +190,38 @@ class ProdukController extends Controller
             'desa_nama' => 'required|string',
             'alamat_detail' => 'required|string',
         ]);
+
+        $products = $request->input('products', []);
+        $productFiles = $request->file('products', []);
+
+        $syncedIds = [];
+        $pivotPhotos = [];
+
+        foreach ($products as $index => $prodData) {
+            $selected = $prodData['sub_produk_id'] ?? null;
+            if (!$selected) continue;
+
+            $itemIds = [];
+            if (str_starts_with($selected, 'sub_')) {
+                $itemIds[] = substr($selected, 4);
+            } elseif (str_starts_with($selected, 'prod_')) {
+                $prodId = substr($selected, 5);
+                $itemIds = \App\Models\SubProduk::where('produk_id', $prodId)->pluck('sub_produk_id')->toArray();
+            }
+
+            $photoPath = null;
+            if (isset($productFiles[$index]['foto_produk'])) {
+                $photoPath = $productFiles[$index]['foto_produk']->store('foto_produk', 'public');
+            }
+
+            foreach ($itemIds as $subId) {
+                $syncedIds[] = $subId;
+                if ($photoPath) {
+                    $pivotPhotos[$subId] = $photoPath;
+                }
+            }
+        }
+        $syncedIds = array_unique($syncedIds);
 
         // SIMPAN ALAMAT KELOMPOK BINAAN
         $alamat_data = [
@@ -168,23 +244,23 @@ class ProdukController extends Controller
             'detail' => $request->alamat_detail,
         ];
         $alamat_json = json_encode($alamat_data);
-        $kelompok->update(['alamat_lengkap' => $alamat_json]);
 
         $data = [
-            'komoditas_id' => $request->komoditas_id,
             'nama_usaha' => $request->nama_usaha,
             'deskripsi' => $request->deskripsi,
+            'alamat_lengkap' => $alamat_json,
         ];
 
-        if ($request->hasFile('gambar_produk')) {
-            // Hapus gambar lama jika ada
-            if ($produk->gambar_produk) {
-                Storage::disk('public')->delete($produk->gambar_produk);
-            }
-            $data['gambar_produk'] = $request->file('gambar_produk')->store('produk', 'public');
-        }
-
         $produk->update($data);
+
+        if (!empty($syncedIds)) {
+            $produk->subProduks()->sync($syncedIds);
+            
+            // Simpan foto_produk ke pivot
+            foreach ($pivotPhotos as $subId => $path) {
+                $produk->subProduks()->updateExistingPivot($subId, ['foto_produk' => $path]);
+            }
+        }
 
         return redirect()->route('kelompok.produk')
             ->with('success', 'Produk berhasil diupdate');
@@ -195,7 +271,7 @@ class ProdukController extends Controller
     // =========================
     public function destroy($id)
     {
-        $produk = UsahaKelompok::findOrFail($id);
+        $produk = KelompokUsaha::findOrFail($id);
 
         // Pastikan hanya bisa hapus produk sendiri
         if ($produk->kelompok_id !== auth()->user()->kelompokBinaan->kelompok_id) {
@@ -203,11 +279,17 @@ class ProdukController extends Controller
         }
 
         // Hapus gambar dari storage
-        if ($produk->gambar_produk) {
-            Storage::disk('public')->delete($produk->gambar_produk);
+        if ($produk->foto_produk) {
+            Storage::disk('public')->delete($produk->foto_produk);
         }
 
-        $produk->delete();
+        // Reset the product-specific fields
+        $produk->update([
+            'deskripsi' => null,
+            'foto_produk' => null,
+        ]);
+
+        $produk->subProduks()->detach();
 
         return redirect()->route('kelompok.produk')
             ->with('success', 'Produk berhasil dihapus');

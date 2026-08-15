@@ -35,15 +35,57 @@ class Produk extends Model
         'produk_id',
         'kategori_id',
         'nama_produk',
+        'tipe_produk',
+        'jenis_pelaporan',
+        'indikator_pelaporan',
     ];
 
-    public function kategori()
+    protected $casts = [];
+
+    protected $appends = [
+        'aturan_pelaporan',
+        'menggunakan_stup',
+        'menggunakan_pengunjung',
+        'menggunakan_target',
+    ];
+
+    public function getAturanPelaporanAttribute()
+    {
+        if ($this->tipe_produk === 'punya_sub_produk') {
+            return $this->jenis_pelaporan ?: 'per_sub_produk';
+        }
+        return $this->indikator_pelaporan ?: 'tunggal';
+    }
+
+    public function getMenggunakanStupAttribute()
+    {
+        return $this->indikator_pelaporan === 'stup';
+    }
+
+    public function getMenggunakanPengunjungAttribute()
+    {
+        return $this->indikator_pelaporan === 'pengunjung';
+    }
+
+    public function getMenggunakanTargetAttribute()
+    {
+        return $this->indikator_pelaporan === 'target';
+    }
+
+    public function kategoriProduk()
     {
         return $this->belongsTo(KategoriProduk::class, 'kategori_id', 'kategori_id');
     }
 
+    public function subProduks()
+    {
+        return $this->hasMany(SubProduk::class, 'produk_id', 'produk_id');
+    }
+
     public function kelompokUsahas()
     {
-        return $this->hasMany(KelompokUsaha::class, 'produk_id', 'produk_id');
+        return KelompokUsaha::whereHas('subProduks', function ($q) {
+            $q->where('produk_id', $this->produk_id);
+        });
     }
 }

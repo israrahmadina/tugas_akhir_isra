@@ -17,7 +17,7 @@ return new class extends Migration
                   ->on('user')
                   ->onDelete('cascade');
 
-            $table->string('nip_penyuluh', 10)->nullable();
+            $table->string('nip_penyuluh', 18)->nullable();
             $table->foreign('nip_penyuluh')
                   ->references('nip_penyuluh')
                   ->on('penyuluh')
@@ -29,23 +29,25 @@ return new class extends Migration
                   ->on('lembaga')
                   ->onDelete('set null');
 
-            $table->string('skema_id', 10)->nullable();
-            $table->foreign('skema_id')
-                  ->references('skema_id')
-                  ->on('skema')
-                  ->onDelete('set null');
-
-            $table->string('produk_id', 10)->nullable();
-            $table->foreign('produk_id')
-                  ->references('produk_id')
-                  ->on('produk')
-                  ->onDelete('set null');
 
             $table->string('nama_usaha', 225);
             $table->string('legalitas_perizinan', 50)->nullable();
+            $table->date('tahun_berdiri')->nullable();
             $table->text('deskripsi')->nullable();
-            $table->text('alamat_lengkap');
-            $table->string('foto_produk', 225)->nullable();
+            $table->text('alamat_lengkap')->nullable();
+
+            $table->enum('jenis_kelompok_binaan', [
+                'KPS (Kelompok Perhutanan Sosial)',
+                'KTH (Kelompok Tani Hutan)',
+            ])->nullable();
+
+            $table->enum('skema', [
+                'HD/HN',
+                'HKm',
+                'HTR',
+                'HA',
+                'KK',
+            ])->nullable();
 
             $table->timestamp('created_at')->nullable();
             $table->timestamp('update_at')->nullable();

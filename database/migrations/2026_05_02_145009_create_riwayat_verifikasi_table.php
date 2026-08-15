@@ -23,19 +23,16 @@ return new class extends Migration
                   ->on('laporan')
                   ->onDelete('cascade');
 
-            // Verifikasi Lembaga
-            $table->enum('status_verifikasi_lembaga', ['pending', 'ditolak', 'diterima'])->nullable();
-            $table->text('catatan_verifikasi_lembaga')->nullable();
-
             // Verifikasi Penyuluh
-            $table->enum('status_verifikasi_penyuluh', ['pending', 'ditolak', 'diterima'])->nullable();
+            $table->enum('status_verifikasi_penyuluh', ['pending', 'ditolak', 'diverifikasi'])->nullable();
             $table->text('catatan_verifikasi_penyuluh')->nullable();
 
             // Validasi Seksi
-            $table->enum('status_validasi_seksi', ['pending', 'ditolak', 'diterima'])->nullable();
+            $table->enum('status_validasi_seksi', ['pending', 'ditolak', 'divalidasi'])->nullable();
             $table->text('catatan_validasi_seksi')->nullable();
 
-            $table->timestamp('tanggal')->nullable();
+            $table->timestamp('tanggal_verifikasi')->nullable();
+            $table->timestamp('tanggal_validasi')->nullable();
             $table->timestamp('created_at')->nullable();
         });
     }

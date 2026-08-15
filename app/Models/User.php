@@ -39,7 +39,6 @@ class User extends Authenticatable
         'nama',
         'email',
         'password',
-        'jabatan',
         'contact_person',
         'foto_profile',
         'token_registrasi',
@@ -68,6 +67,11 @@ class User extends Authenticatable
     }
 
     public function kelompokUsaha()
+    {
+        return $this->hasOne(KelompokUsaha::class, 'user_id', 'user_id');
+    }
+
+    public function kelompokBinaan()
     {
         return $this->hasOne(KelompokUsaha::class, 'user_id', 'user_id');
     }

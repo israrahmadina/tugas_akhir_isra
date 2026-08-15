@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Models\Role;
 use App\Models\Penyuluh;
+use App\Models\Lembaga;
 use App\Models\KelompokUsaha;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -36,7 +37,6 @@ class UserSeeder extends Seeder
                     'user_id'  => 'USR002',
                     'role_id'  => $kepalaKphlRole->role_id,
                     'nama'     => 'Kepala KPHL',
-                    'jabatan'  => 'Kepala KPHL',
                     'password' => Hash::make('password'),
                 ]
             );
@@ -51,7 +51,6 @@ class UserSeeder extends Seeder
                     'user_id'  => 'USR003',
                     'role_id'  => $seksiRole->role_id,
                     'nama'     => 'Petugas Seksi',
-                    'jabatan'  => 'Seksi Pelaporan',
                     'password' => Hash::make('password'),
                 ]
             );
@@ -63,18 +62,20 @@ class UserSeeder extends Seeder
             $userPenyuluh = User::firstOrCreate(
                 ['email' => 'penyuluh@pelaporan.com'],
                 [
-                    'user_id'  => 'USR004',
-                    'role_id'  => $penyuluhRole->role_id,
-                    'nama'     => 'Budi Penyuluh',
-                    'jabatan'  => 'Penyuluh Kehutanan',
-                    'password' => Hash::make('password'),
+                    'user_id'        => 'USR004',
+                    'role_id'        => $penyuluhRole->role_id,
+                    'nama'           => 'Budi Penyuluh',
+                    'contact_person' => '081234567890',
+                    'password'       => Hash::make('password'),
                 ]
             );
 
             Penyuluh::firstOrCreate(
                 ['user_id' => $userPenyuluh->user_id],
                 [
-                    'nip_penyuluh' => 'PNY001',
+                    'nip_penyuluh' => '1234567890',
+                    'kode_penyuluh' => 'P0001',
+                    'jabatan'       => 'Penyelia',
                 ]
             );
         }
@@ -82,14 +83,24 @@ class UserSeeder extends Seeder
         // 5. Lembaga
         $lembagaRole = Role::where('role_name', 'Lembaga')->first();
         if ($lembagaRole) {
-            User::firstOrCreate(
+            $userLembaga = User::firstOrCreate(
                 ['email' => 'lembaga@pelaporan.com'],
                 [
                     'user_id'  => 'USR005',
                     'role_id'  => $lembagaRole->role_id,
                     'nama'     => 'Ketua Lembaga',
-                    'jabatan'  => 'Ketua Lembaga Masyarakat',
                     'password' => Hash::make('password'),
+                ]
+            );
+
+            Lembaga::firstOrCreate(
+                ['user_id' => $userLembaga->user_id],
+                [
+                    'lembaga_id'   => 'LBG001',
+                    'nip_penyuluh' => '1234567890',
+                    'nama_lembaga' => 'Lembaga Hutan Makmur',
+                    'kode_lembaga' => 'LBG01',
+                    'SK_penetapan' => 'SK.88/KPHL-LBG/2026',
                 ]
             );
         }
@@ -112,9 +123,33 @@ class UserSeeder extends Seeder
                 [
                     'kelompok_id'       => 'KLU001',
                     'nama_usaha'        => 'Kelompok Usaha Hutan Lestari',
+                    'jenis_kelompok_binaan' => 'KTH (Kelompok Tani Hutan)',
                     'legalitas_perizinan' => 'Izin Pemanfaatan Hutan Kemasyarakatan',
                     'alamat_lengkap'    => 'Jl. Raya Kehutanan No. 45, Padang',
-                    // skema_id & produk_id diisi setelah tabel skema & produk ada datanya
+                ]
+            );
+
+            $userKelompok2 = User::firstOrCreate(
+                ['email' => 'kps_kelompok@pelaporan.com'],
+                [
+                    'user_id'  => 'USR007',
+                    'role_id'  => $kelompokRole->role_id,
+                    'nama'     => 'Ketua KPS Hutan Makmur',
+                    'password' => Hash::make('password'),
+                ]
+            );
+
+            KelompokUsaha::firstOrCreate(
+                ['user_id' => $userKelompok2->user_id],
+                [
+                    'kelompok_id'       => 'KLU002',
+                    'nama_usaha'        => 'KUPS Hutan Makmur Sejahtera',
+                    'jenis_kelompok_binaan' => 'KPS (Kelompok Perhutanan Sosial)',
+                    'skema'             => 'HD/HN',
+                    'nip_penyuluh'      => '1234567890',
+                    'lembaga_id'        => 'LBG001',
+                    'legalitas_perizinan' => 'Izin Hak Pengelolaan Hutan Desa',
+                    'alamat_lengkap'    => 'Jl. Raya Lembaga No. 12, Padang',
                 ]
             );
         }

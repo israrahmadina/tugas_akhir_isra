@@ -36,8 +36,8 @@ class Lembaga extends Model
         'user_id',
         'nip_penyuluh',
         'nama_lembaga',
-        'ketua',
         'kode_lembaga',
+        'SK_penetapan',
     ];
 
     public function user()

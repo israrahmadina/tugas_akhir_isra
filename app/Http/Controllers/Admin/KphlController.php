@@ -12,14 +12,14 @@ class KphlController extends Controller
 {
     public function index()
     {
-        $role = Role::where('role_name', 'KPHL')->first();
+        $role = Role::where('role_name', 'Kepala KPHL')->first();
         $users = User::where('role_id', $role->role_id)->get();
         return view('admin.index_kphl', compact('users'));
     }
 
     public function store(Request $request)
     {
-        $role = Role::where('role_name', 'KPHL')->first();
+        $role = Role::where('role_name', 'Kepala KPHL')->first();
 
         $request->validate([
             'nama' => 'required|string|max:255',

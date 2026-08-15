@@ -43,10 +43,17 @@ return [
             'url' => env('MAIL_URL'),
             'host' => env('MAIL_HOST', '127.0.0.1'),
             'port' => env('MAIL_PORT', 2525),
-            'username' => env('MAIL_USERNAME'),
-            'password' => env('MAIL_PASSWORD'),
+            'username' => env('MAIL_USER', env('MAIL_USERNAME')),
+            'password' => env('MAIL_PASS', env('MAIL_PASSWORD')),
             'timeout' => null,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+            'stream' => [
+                'ssl' => [
+                    'allow_self_signed' => true,
+                    'verify_peer' => false,
+                    'verify_peer_name' => false,
+                ],
+            ],
         ],
 
         'ses' => [
@@ -111,8 +118,20 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        'address' => (function() {
+            $mailFrom = env('MAIL_FROM');
+            if ($mailFrom && preg_match('/<(.*?)>/', $mailFrom, $matches)) {
+                return $matches[1];
+            }
+            return env('MAIL_FROM_ADDRESS', $mailFrom ?: 'hello@example.com');
+        })(),
+        'name' => (function() {
+            $mailFrom = env('MAIL_FROM');
+            if ($mailFrom && preg_match('/^(.*?)\s*</', $mailFrom, $matches)) {
+                return trim($matches[1], ' "\'');
+            }
+            return env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel'));
+        })(),
     ],
 
 ];

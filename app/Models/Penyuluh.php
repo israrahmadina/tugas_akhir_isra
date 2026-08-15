@@ -13,7 +13,7 @@ class Penyuluh extends Model
     protected $primaryKey = 'nip_penyuluh';
     public $incrementing = false;
     protected $keyType = 'string';
-    public $timestamps = false;
+    public $timestamps = true;
 
     protected static function boot()
     {
@@ -36,6 +36,8 @@ class Penyuluh extends Model
     protected $fillable = [
         'nip_penyuluh',
         'user_id',
+        'kode_penyuluh',
+        'jabatan',
     ];
 
     public function user()
@@ -49,6 +51,11 @@ class Penyuluh extends Model
     }
 
     public function kelompokUsahas()
+    {
+        return $this->hasMany(KelompokUsaha::class, 'nip_penyuluh', 'nip_penyuluh');
+    }
+
+    public function kelompokBinaans()
     {
         return $this->hasMany(KelompokUsaha::class, 'nip_penyuluh', 'nip_penyuluh');
     }

@@ -32,20 +32,27 @@ class RiwayatVerifikasi extends Model
         'riwayat_id',
         'user_id',
         'laporan_id',
-        'status_verifikasi_lembaga',
-        'catatan_verifikasi_lembaga',
         'status_verifikasi_penyuluh',
         'catatan_verifikasi_penyuluh',
         'status_validasi_seksi',
         'catatan_validasi_seksi',
         'tanggal',
+        'tanggal_verifikasi',
+        'tanggal_validasi',
     ];
 
     protected $casts = [
         'tanggal' => 'datetime',
+        'tanggal_verifikasi' => 'datetime',
+        'tanggal_validasi' => 'datetime',
     ];
 
     public function laporan()
+    {
+        return $this->belongsTo(Laporan::class, 'laporan_id', 'laporan_id');
+    }
+
+    public function pelaporan()
     {
         return $this->belongsTo(Laporan::class, 'laporan_id', 'laporan_id');
     }

@@ -26,6 +26,10 @@ class Notifikasi extends Model
                 $model->notifikasi_id = 'NTF' . str_pad($lastNumber + 1, 3, '0', STR_PAD_LEFT);
             }
         });
+
+        static::created(function ($model) {
+            broadcast(new \App\Events\NotificationSent($model))->toOthers();
+        });
     }
 
     protected $fillable = [
@@ -39,6 +43,21 @@ class Notifikasi extends Model
     protected $casts = [
         'is_read' => 'boolean',
     ];
+
+    public function getFormattedWaktuAttribute()
+    {
+        if (!$this->created_at) {
+            return '-';
+        }
+
+        // Jika belum dibaca dan dibuat hari ini, tampilkan jam/relatif (misal "4 Menit yang lalu" atau "14:30")
+        if (!$this->is_read && $this->created_at->isToday()) {
+            return $this->created_at->diffForHumans();
+        }
+
+        // Jika sudah dibaca atau dari hari sebelumnya, tampilkan tanggal lengkap & waktu
+        return $this->created_at->translatedFormat('d M Y H:i');
+    }
 
     public function user()
     {

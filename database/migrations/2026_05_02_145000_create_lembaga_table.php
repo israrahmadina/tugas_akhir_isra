@@ -17,15 +17,15 @@ return new class extends Migration
                   ->on('user')
                   ->onDelete('cascade');
 
-            $table->string('nip_penyuluh', 10);
+            $table->string('nip_penyuluh', 18);
             $table->foreign('nip_penyuluh')
                   ->references('nip_penyuluh')
                   ->on('penyuluh')
                   ->onDelete('cascade');
 
             $table->string('nama_lembaga', 200);
-            $table->string('ketua', 200);
-            $table->string('kode_lembaga', 20);
+            $table->string('kode_lembaga', 5);
+            $table->string('SK_penetapan', 50);
         });
     }
 

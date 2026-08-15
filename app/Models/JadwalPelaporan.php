@@ -30,11 +30,14 @@ class JadwalPelaporan extends Model
     protected $fillable = [
         'jadwal_id',
         'user_id_seksi',
+        'subjek',
+        'is_semua',
         'tanggal_mulai',
         'tanggal_selesai',
     ];
 
     protected $casts = [
+        'is_semua'        => 'boolean',
         'tanggal_mulai'   => 'date',
         'tanggal_selesai' => 'date',
     ];
@@ -47,5 +50,12 @@ class JadwalPelaporan extends Model
     public function laporans()
     {
         return $this->hasMany(Laporan::class, 'jadwal_id', 'jadwal_id');
+    }
+
+    public function kelompoks()
+    {
+        return $this->belongsToMany(KelompokUsaha::class, 'jadwal_kelompok_usaha', 'jadwal_id', 'kelompok_id')
+            ->using(JadwalKelompokUsaha::class)
+            ->withPivot('jadwal_kelompok_id');
     }
 }

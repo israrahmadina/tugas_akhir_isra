@@ -22,10 +22,10 @@ class KategoriProduk extends Model
             if (!$model->kategori_id) {
                 $lastId = static::orderBy('kategori_id', 'desc')->first();
                 if (!$lastId) {
-                    $model->kategori_id = 'KTG001';
+                    $model->kategori_id = 'KAT001';
                 } else {
                     $number = (int) substr($lastId->kategori_id, 3);
-                    $model->kategori_id = 'KTG' . str_pad($number + 1, 3, '0', STR_PAD_LEFT);
+                    $model->kategori_id = 'KAT' . str_pad($number + 1, 3, '0', STR_PAD_LEFT);
                 }
             }
         });

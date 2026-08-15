@@ -20,53 +20,76 @@
     </button>
 </div>
 
-@if(session('success'))
-<div id="alert-success" class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-8 rounded-xl shadow-sm flex items-center justify-between animate-in slide-in-from-top duration-300">
-    <div class="flex items-center gap-3">
-        <div class="bg-green-500 text-white p-1 rounded-full">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
-        <span class="text-sm font-bold">{{ session('success') }}</span>
-    </div>
-</div>
-@endif
+
+
 
 <!-- Table Card -->
 <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden transition-all duration-500 hover:shadow-md">
-    <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left">
+    <div class="p-6 overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse border border-gray-200/80 rounded-2xl overflow-hidden shadow-sm">
             <thead>
-                <tr class="bg-gray-50/50 text-gray-400 font-bold uppercase tracking-widest text-[10px] border-b border-gray-100">
-                    <th class="py-5 px-8">No</th>
-                    <th class="py-5 px-8">Nama Komoditas</th>
-                    <th class="py-5 px-8">Kategori</th>
-                    <th class="py-5 px-8 text-center">Gunakan Target</th>
-                    <th class="py-5 px-8 text-center">Aksi</th>
+                <tr class="bg-gray-50 text-gray-700 font-bold uppercase tracking-wider text-[10px]">
+                    <th class="py-3 px-4 border border-gray-200/80 text-gray-600 font-extrabold">
+                        <div class="flex items-center gap-1.5 justify-start">
+                            <span>No</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59-1.41-1.41-3.18 3.17z"/>
+                            </svg>
+                        </div>
+                    </th>
+                    <th class="py-3 px-4 border border-gray-200/80 text-gray-600 font-extrabold">
+                        <div class="flex items-center gap-1.5 justify-start">
+                            <span>Nama Komoditas</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59-1.41-1.41-3.18 3.17z"/>
+                            </svg>
+                        </div>
+                    </th>
+                    <th class="py-3 px-4 border border-gray-200/80 text-gray-600 font-extrabold">
+                        <div class="flex items-center gap-1.5 justify-start">
+                            <span>Kategori</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59-1.41-1.41-3.18 3.17z"/>
+                            </svg>
+                        </div>
+                    </th>
+                    <th class="py-3 px-4 border border-gray-200/80 text-gray-600 font-extrabold text-center">
+                        <div class="flex items-center gap-1.5 justify-center">
+                            <span>Gunakan Target</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59-1.41-1.41-3.18 3.17z"/>
+                            </svg>
+                        </div>
+                    </th>
+                    <th class="py-3 px-4 border border-gray-200/80 text-gray-600 font-extrabold text-center">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-50">
+            <tbody class="divide-y divide-gray-100">
                 @forelse($komoditas as $index => $item)
-                <tr class="hover:bg-gray-50/80 transition-all duration-200 group">
-                    <td class="py-5 px-8 text-gray-400 font-medium">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</td>
-                    <td class="py-5 px-8">
+                <tr class="hover:bg-gray-50/80 transition-all duration-300 group">
+                    <td class="py-3 px-4 border border-gray-200/60 text-gray-400 font-medium">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                    <td class="py-3 px-4 border border-gray-200/60">
                         <span class="font-bold text-gray-700 group-hover:text-[#4F6F52] transition-colors">{{ $item->nama_komoditas }}</span>
                     </td>
-                    <td class="py-5 px-8">
+                    <td class="py-3 px-4 border border-gray-200/60">
                         <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $item->kategori->nama_kategori === 'Produk' ? 'bg-blue-50 text-blue-600 border border-blue-100' : 'bg-green-50 text-green-600 border border-green-100' }}">
                             {{ $item->kategori->nama_kategori }}
                         </span>
                     </td>
-                    <td class="py-5 px-8 text-center">
+                    <td class="py-3 px-4 border border-gray-200/60 text-center">
                         @if($item->menggunakan_target)
-                            <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-600 border border-amber-100">✓ Ya</span>
+                            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-green-50 text-green-600 border border-green-100">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                <span>Ya</span>
+                            </span>
                         @else
                             <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gray-100 text-gray-400">Tidak</span>
                         @endif
                     </td>
-                    <td class="py-5 px-8">
+                    <td class="py-3 px-4 border border-gray-200/60">
                         <div class="flex justify-center gap-3">
                             <button onclick="openEditModal({{ json_encode($item) }})"
-                               class="w-9 h-9 flex items-center justify-center text-blue-600 bg-blue-50 hover:bg-blue-600 hover:text-white rounded-xl transition-all duration-300 shadow-sm">
+                               class="w-9 h-9 flex items-center justify-center text-amber-500 bg-amber-50 hover:bg-amber-500 hover:text-white rounded-xl transition-all duration-300 shadow-sm">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                             </button>
                             <button onclick="openDeleteModal('{{ $item->komoditas_id }}', '{{ $item->nama_komoditas }}')"
@@ -78,7 +101,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="4" class="text-center py-20 text-gray-400">Belum ada data komoditas</td>
+                    <td colspan="5" class="text-center py-20 text-gray-400 border border-gray-200/60">Belum ada data komoditas</td>
                 </tr>
                 @endforelse
             </tbody>
@@ -124,7 +147,7 @@
                 </label>
             </div>
             <div class="pt-4 flex gap-3">
-                <button type="button" onclick="closeModal('modalTambah')" class="flex-1 px-6 py-3 border border-gray-100 text-gray-400 font-bold rounded-2xl hover:bg-gray-50 transition-all">Batal</button>
+                <button type="button" onclick="closeModal('modalTambah')" class="flex-1 px-6 py-3 border border-gray-300 text-gray-500 font-bold rounded-2xl hover:bg-gray-50 transition-all">Batal</button>
                 <button type="submit" class="flex-1 px-6 py-3 bg-[#4F6F52] text-white font-bold rounded-2xl hover:bg-[#1A3636] transition-all shadow-lg shadow-[#4F6F52]/20">Simpan</button>
             </div>
         </form>
@@ -166,7 +189,7 @@
                 </label>
             </div>
             <div class="pt-4 flex gap-3">
-                <button type="button" onclick="closeModal('modalEdit')" class="flex-1 px-6 py-3 border border-gray-100 text-gray-400 font-bold rounded-2xl hover:bg-gray-50 transition-all">Batal</button>
+                <button type="button" onclick="closeModal('modalEdit')" class="flex-1 px-6 py-3 border border-gray-300 text-gray-500 font-bold rounded-2xl hover:bg-gray-50 transition-all">Batal</button>
                 <button type="submit" class="flex-1 px-6 py-3 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/20">Update</button>
             </div>
         </form>
@@ -186,8 +209,8 @@
             <form id="formDelete" action="" method="POST" class="flex gap-3">
                 @csrf
                 @method('DELETE')
-                <button type="button" onclick="closeModal('modalDelete')" class="flex-1 px-6 py-3 border border-gray-100 text-gray-400 font-bold rounded-2xl hover:bg-gray-50 transition-all">Batal</button>
-                <button type="submit" class="flex-1 px-6 py-3 bg-red-600 text-white font-bold rounded-2xl hover:bg-red-700 transition-all shadow-lg shadow-red-600/20">Ya, Hapus</button>
+                <button type="button" onclick="closeModal('modalDelete')" class="flex-1 px-6 py-3 border border-gray-300 text-gray-500 font-bold rounded-2xl hover:bg-gray-50 transition-all">Batal</button>
+                <button type="submit" class="flex-1 px-6 py-3 bg-red-600 text-white font-bold rounded-2xl hover:bg-red-700 transition-all shadow-lg shadow-red-600/20">Hapus</button>
             </form>
         </div>
     </div>

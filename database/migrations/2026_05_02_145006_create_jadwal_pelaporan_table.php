@@ -17,6 +17,9 @@ return new class extends Migration
                   ->on('user')
                   ->onDelete('cascade');
 
+            $table->string('subjek', 100)->nullable();
+            $table->boolean('is_semua')->default(false);
+
             $table->date('tanggal_mulai');
             $table->date('tanggal_selesai');
         });

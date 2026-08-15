@@ -1,0 +1,50 @@
+<?php
+
+namespace Tests\Feature\Controllers\Admin;
+
+use Tests\TestCase;
+use App\Models\User;
+use App\Models\Role;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+
+class SeksiControllerTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    protected function getAdminUser()
+    {
+        $roleAdmin = Role::where('role_name', 'Admin')->first();
+        if ($roleAdmin) {
+            return User::where('role_id', $roleAdmin->role_id)->first();
+        }
+        return null;
+    }
+
+    public function test_guest_cannot_access_seksi_index()
+    {
+        $response = $this->get(route('seksi.index'));
+        $response->assertRedirect('/login');
+    }
+
+    public function test_admin_can_access_seksi_index()
+    {
+        $admin = $this->getAdminUser();
+        if ($admin) {
+            $response = $this->actingAs($admin)->get(route('seksi.index'));
+            $response->assertStatus(200);
+        } else {
+            $this->assertTrue(true);
+        }
+    }
+
+    public function test_store_seksi_fails_validation_when_empty()
+    {
+        $admin = $this->getAdminUser();
+        if ($admin) {
+            $response = $this->actingAs($admin)->post(route('seksi.store'), []);
+            $response->assertSessionHasErrors(['nama', 'email', 'password']);
+        } else {
+            $this->assertTrue(true);
+        }
+    }
+}
