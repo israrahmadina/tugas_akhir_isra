@@ -1,0 +1,332 @@
+@startuml ClassDiagram
+
+title Class Diagram Sistem Pelaporan Hasil Usaha Kelompok Binaan
+
+' ==========================================
+' PENGATURAN TEMA DAN GAYA (SESUAI DESAIN ACUAN)
+' ==========================================
+skinparam handwritten false
+skinparam monochrome false
+skinparam shadowing false
+skinparam linetype ortho
+hide circle
+
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam defaultTextAlignment left
+
+' Warna kotak kelas (krem/peach lembut dengan border cokelat hangat)
+skinparam class {
+    BackgroundColor #FFF9F2
+    BorderColor #C67D5A
+    BorderThickness 1.2
+    ArrowColor #627B9B
+    ArrowThickness 1.1
+    FontColor #1E293B
+    AttributeFontColor #334155
+    AttributeFontSize 10
+    MethodFontSize 10
+    HeaderBackgroundColor #FDEADA
+}
+
+skinparam frame {
+    BorderColor #94A3B8
+    FontColor #334155
+    BackgroundColor #FAFAFA
+}
+
+frame "Classdiagram" {
+
+    ' ==========================================
+    ' BASE CONTROLLER
+    ' ==========================================
+    class Controller {
+    }
+
+    ' ==========================================
+    ' SUB-CONTROLLER LAYER (KIRI)
+    ' ==========================================
+    class AuthController {
+        + showLoginForm()
+        + login(request: Request)
+        + register(request: Request)
+        + editProfile()
+        + updateProfile(request: Request)
+        + logout(request: Request)
+    }
+
+    class SeksiController {
+        + index()
+        + store(request: Request)
+        + update(request: Request, id: int)
+        + destroy(id: int)
+    }
+
+    class KphlController {
+        + index()
+        + store(request: Request)
+        + update(request: Request, id: int)
+        + destroy(id: int)
+    }
+
+    class KelompokUsahaController {
+        + index()
+        + create()
+        + store(request: Request)
+        + update(request: Request, id: int)
+        + destroy(id: int)
+    }
+
+    class JadwalSeksiController {
+        + index()
+        + store(request: Request)
+        + update(request: Request, id: int)
+        + destroy(id: int)
+    }
+
+    ' ==========================================
+    ' SUB-CONTROLLER LAYER (TENGAH / LAPORAN & DASHBOARD)
+    ' ==========================================
+    class ValidasiSeksiController {
+        + index(request: Request)
+        + validateReport(request: Request, id: int)
+    }
+
+    class SeksiDashboardController {
+        + index(request: Request)
+        + riwayat(request: Request)
+        + downloadLaporan(request: Request)
+    }
+
+    class LembagaDashboardController {
+        + index()
+    }
+
+    class KphlDashboardController {
+        + index(request: Request)
+        + riwayat()
+        + downloadLaporan(request: Request)
+    }
+
+    class PenyuluhDashboardController {
+        + index()
+    }
+
+    class TargetKphlController {
+        + index()
+        + update(request: Request, id: int)
+    }
+
+    class VerifikasiController {
+        + index(request: Request)
+        + verify(request: Request, id: int)
+    }
+
+    class PelaporanController {
+        + index()
+        + store(request: Request)
+        + update(request: Request, id: int)
+        + riwayat()
+        + downloadLaporan(request: Request)
+    }
+
+    ' ==========================================
+    ' SUB-CONTROLLER LAYER (KANAN)
+    ' ==========================================
+    class PenyuluhController {
+        + index()
+        + store(request: Request)
+        + update(request: Request, id: int)
+        + destroy(id: int)
+    }
+
+    class LembagaController {
+        + index()
+        + store(request: Request)
+        + update(request: Request, id: int)
+        + destroy(id: int)
+    }
+
+    class ProdukController {
+        + index()
+        + store(request: Request)
+        + update(request: Request, id: int)
+        + destroy(id: int)
+    }
+
+    class KategoriProdukController {
+        + index()
+        + store(request: Request)
+        + update(request: Request, id: int)
+        + destroy(id: int)
+    }
+
+    ' ==========================================
+    ' GENERALISASI (INHERITANCE) KE CONTROLLER
+    ' ==========================================
+    Controller <|-- AuthController
+    Controller <|-- SeksiController
+    Controller <|-- KphlController
+    Controller <|-- KelompokUsahaController
+    Controller <|-- JadwalSeksiController
+
+    Controller <|-- ValidasiSeksiController
+    Controller <|-- SeksiDashboardController
+    Controller <|-- LembagaDashboardController
+    Controller <|-- KphlDashboardController
+    Controller <|-- PenyuluhDashboardController
+    Controller <|-- TargetKphlController
+    Controller <|-- VerifikasiController
+    Controller <|-- PelaporanController
+
+    Controller <|-- PenyuluhController
+    Controller <|-- LembagaController
+    Controller <|-- ProdukController
+    Controller <|-- KategoriProdukController
+
+    ' ==========================================
+    ' MODEL / ENTITAS (DATA LAYER)
+    ' ==========================================
+    class User {
+        - user_id: int
+        - role_id: int
+        - nama: string
+        - email: string
+        - password: string
+        - contact_person: string
+        - foto_profile: string
+        - token_registrasi: string
+    }
+
+    class KelompokUsaha {
+        - kelompok_id: int
+        - user_id: int
+        - nip_penyuluh: string
+        - lembaga_id: int
+        - nama_usaha: string
+        - legalitas_perizinan: string
+        - deskripsi: text
+        - alamat_lengkap: text
+        - jenis_kelompok_binaan: string
+        - skema: string
+        - tahun_berdiri: date
+    }
+
+    class JadwalPelaporan {
+        - jadwal_id: int
+        - user_id_seksi: int
+        - subjek: string
+        - is_semua: boolean
+        - tanggal_mulai: date
+        - tanggal_selesai: date
+    }
+
+    class Laporan {
+        - laporan_id: int
+        - jadwal_id: int
+        - kelompok_id: int
+        - sub_produk_id: int
+        - jumlah_produksi: float
+        - jumlah_stup_awal: int
+        - jumlah_stup: int
+        - jumlah_wna: int
+        - jumlah_wni: int
+        - status_verifikasi_penyuluh: string
+        - status_validasi_seksi: string
+        - target_laporan: string
+        - created_by: int
+    }
+
+    class Penyuluh {
+        - nip_penyuluh: string
+        - user_id: int
+        - kode_penyuluh: string
+        - jabatan: string
+    }
+
+    class Lembaga {
+        - lembaga_id: int
+        - user_id: int
+        - nip_penyuluh: string
+        - nama_lembaga: string
+        - kode_lembaga: string
+        - SK_penetapan: string
+    }
+
+    class DokumenPelaporan {
+        - dokumen_id: int
+        - laporan_id: int
+        - file_path: string
+        - keterangan: string
+    }
+
+    class RiwayatVerifikasi {
+        - riwayat_id: int
+        - user_id: int
+        - laporan_id: int
+        - status_verifikasi_penyuluh: string
+        - catatan_verifikasi_penyuluh: text
+        - status_validasi_seksi: string
+        - catatan_validasi_seksi: text
+        - tanggal: date
+    }
+
+    class Produk {
+        - produk_id: int
+        - kategori_id: int
+        - nama_produk: string
+        - tipe_produk: string
+        - jenis_pelaporan: string
+        - indikator_pelaporan: string
+    }
+
+    class KategoriProduk {
+        - kategori_id: int
+        - nama_kategori: string
+    }
+
+    ' ==========================================
+    ' DEPENDENCY RELATIONSHIPS (CONTROLLER -> MODEL)
+    ' ==========================================
+    AuthController ..> User
+    SeksiController ..> User
+    KphlController ..> User
+
+    KelompokUsahaController ..> KelompokUsaha
+    JadwalSeksiController ..> JadwalPelaporan
+
+    ValidasiSeksiController ..> Laporan
+    SeksiDashboardController ..> Laporan
+    LembagaDashboardController ..> Laporan
+    KphlDashboardController ..> Laporan
+    PenyuluhDashboardController ..> Laporan
+    TargetKphlController ..> Laporan
+    VerifikasiController ..> Laporan
+    PelaporanController ..> Laporan
+
+    PenyuluhController ..> Penyuluh
+    LembagaController ..> Lembaga
+    ProdukController ..> Produk
+    KategoriProdukController ..> KategoriProduk
+
+    ' ==========================================
+    ' HUBUNGAN ANTAR MODEL (DOMAIN RELATIONS)
+    ' ==========================================
+    User "1" -- "0..1" KelompokUsaha : owns >
+    User "1" -- "0..1" Penyuluh : assigned >
+    User "1" -- "0..1" Lembaga : manages >
+
+    Penyuluh "1" -- "0..*" KelompokUsaha : membina >
+    Lembaga "1" -- "0..*" KelompokUsaha : menaungi >
+
+    JadwalPelaporan "1" -- "0..*" Laporan : dijadwalkan >
+    KelompokUsaha "1" -- "0..*" Laporan : membuat >
+
+    Laporan "1" *-- "0..*" DokumenPelaporan : memiliki >
+    Laporan "1" *-- "0..*" RiwayatVerifikasi : mencatat >
+
+    KategoriProduk "1" -- "0..*" Produk : mengelompokkan >
+    Produk "1" -- "0..*" Laporan : dilaporkan >
+}
+
+@enduml

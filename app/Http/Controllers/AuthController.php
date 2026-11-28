@@ -56,7 +56,7 @@ class AuthController extends Controller
             'legalitas'             => 'nullable|string',
             'deskripsi'             => 'nullable|string',
             'jenis_kelompok_binaan' => 'required|in:KTH (Kelompok Tani Hutan),KPS (Kelompok Perhutanan Sosial)',
-            'skema'                 => 'required_if:jenis_kelompok_binaan,KPS (Kelompok Perhutanan Sosial)|nullable|in:HN (Hutan Nagari),HKm (Hutan Kemasyarakatan),HTR (Hutan Tanaman Rakyat),HA (Hutan Adat),KK (Kemitraan Kehutanan)',
+            'skema'                 => 'required_if:jenis_kelompok_binaan,KPS (Kelompok Perhutanan Sosial)|nullable|in:HD/HN,HKm,HTR,HA,KK',
             'token'                 => 'required|string',
             'sub_produk_id'         => 'required|exists:sub_produk,sub_produk_id',
             'provinsi'              => 'required|string',

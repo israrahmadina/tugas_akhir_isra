@@ -1,0 +1,101 @@
+@startuml SequenceDiagram_HapusKategoriProduk
+mainframe **sd hapus kategori produk**
+
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam defaultFontColor #000000
+
+skinparam ArrowColor #2D3748
+skinparam ArrowFontColor #000000
+skinparam ArrowFontSize 11
+
+skinparam LifeLineBorderColor #5C6479
+skinparam LifeLineBackgroundColor #FFFFFF
+
+skinparam ParticipantBorderColor #5C6479
+skinparam ParticipantBackgroundColor #ECECFF
+skinparam ParticipantFontColor #000000
+skinparam ParticipantFontSize 11
+
+skinparam ActorBorderColor #5C6479
+skinparam ActorBackgroundColor #ECECFF
+skinparam ActorFontColor #000000
+skinparam ActorFontSize 11
+
+skinparam GroupBorderColor #5C6479
+skinparam GroupHeaderFontColor #000000
+skinparam GroupFontColor #000000
+skinparam GroupBackgroundColor transparent
+
+actor "Admin" as actor #ECECFF
+boundary "halaman dashboard" as dashboard #ECECFF
+control "KategoriProdukController" as controller #ECECFF
+entity "KategoriProduk" as kategori #ECECFF
+entity "Produk" as produk #ECECFF
+boundary "halaman kelola kategori" as view_kategori #ECECFF
+
+activate actor
+
+actor -> dashboard : klik menu kelola kategori()
+activate dashboard
+
+dashboard -> controller : req data kategori()
+deactivate dashboard
+activate controller
+
+controller -> kategori : get data kategori()
+activate kategori
+kategori -> controller : respon data kategori()
+deactivate kategori
+
+controller -> view_kategori : menampilkan halaman kategori()
+activate view_kategori
+deactivate controller
+deactivate view_kategori
+
+alt hapus kategori berhasil
+    actor -> view_kategori : klik tombol hapus & konfirmasi()
+    activate view_kategori
+    
+    view_kategori -> controller : kirim req hapus kategori()
+    activate controller
+    
+    controller -> produk : cek produk terkait()
+    activate produk
+    produk -> controller : respon jumlah produk = 0()
+    deactivate produk
+    
+    controller -> kategori : hapus data kategori()
+    activate kategori
+    kategori -> controller : respon data terhapus()
+    deactivate kategori
+    
+    controller -> view_kategori : menampilkan notifikasi sukses()
+    deactivate controller
+    
+    view_kategori -> actor : menampilkan pesan kategori berhasil dihapus()
+    deactivate view_kategori
+
+else hapus kategori gagal
+    actor -> view_kategori : klik tombol hapus & konfirmasi()
+    activate view_kategori
+    
+    view_kategori -> controller : kirim req hapus kategori()
+    activate controller
+    
+    controller -> produk : cek produk terkait()
+    activate produk
+    produk -> controller : respon jumlah produk > 0()
+    deactivate produk
+    
+    controller -> view_kategori : menampilkan pesan error()
+    deactivate controller
+    
+    view_kategori -> actor : menampilkan pesan kategori masih digunakan produk()
+    deactivate view_kategori
+end
+
+deactivate actor
+
+@enduml

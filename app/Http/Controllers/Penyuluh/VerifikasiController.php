@@ -59,6 +59,7 @@ class VerifikasiController extends Controller
                 'laporan_id'                 => $lap->laporan_id,
                 'kelompokUsaha'              => $lap->kelompokUsaha,
                 'jadwal'                     => $lap->jadwal,
+                'jumlah_stup_awal'           => $lap->jumlah_stup_awal,
                 'jumlah_stup'                => $lap->jumlah_stup,
                 'jumlah_wna'                 => $lap->jumlah_wna,
                 'jumlah_wni'                 => $lap->jumlah_wni,

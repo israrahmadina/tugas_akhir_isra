@@ -17,8 +17,7 @@ class DashboardTest extends TestCase
             ->get('/dashboard');
 
         $response->assertStatus(200);
-        $response->assertViewHas('allValidReports');
-        $response->assertViewHas('registeredProducts');
+        $response->assertViewHas('laporanPerProduk');
         $response->assertViewHas('availableYears');
     }
 

@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Kelompok\ProdukController;
 use App\Http\Controllers\WilayahController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\Penyuluh\PenyuluhDashboardController;
@@ -71,117 +70,139 @@ Route::get('/dashboard', function () {
                             ->where('status_validasi_seksi', 'divalidasi')
                             ->count();
 
-        // KPHL-style chart queries
-        $latestLaporans = Laporan::where('status_verifikasi_penyuluh', 'diverifikasi')
-            ->where('status_validasi_seksi', 'divalidasi')
-            ->select('kelompok_id', \Illuminate\Support\Facades\DB::raw('MAX(laporan_id) as max_id'))
-            ->groupBy('kelompok_id');
+        // ── GRAFIK SEKSI / KPHL: TOTAL PRODUKSI & TARGET TERVALIDASI PER KOMODITAS ──
+        $currentYear = date('Y');
+        $selectedYear = request()->input('chart_year', $currentYear);
+        $selectedMonth = request()->input('chart_month', 'all');
 
-        $latestLaporansSub = \Illuminate\Support\Facades\DB::table('laporan')
-            ->where('status_verifikasi_penyuluh', '=', 'diverifikasi')
-            ->where('status_validasi_seksi', '=', 'divalidasi')
-            ->select('kelompok_id', \Illuminate\Support\Facades\DB::raw('MAX(laporan_id) as max_id'))
-            ->groupBy('kelompok_id');
+        $availableYears = \Illuminate\Support\Facades\DB::table('laporan')
+            ->leftJoin('jadwal_pelaporan', 'laporan.jadwal_id', '=', 'jadwal_pelaporan.jadwal_id')
+            ->where('laporan.status_verifikasi_penyuluh', '=', 'diverifikasi')
+            ->where('laporan.status_validasi_seksi', '=', 'divalidasi')
+            ->selectRaw('EXTRACT(YEAR FROM COALESCE(jadwal_pelaporan.tanggal_mulai, laporan.created_at)) as year')
+            ->distinct()
+            ->pluck('year')
+            ->map(fn($y) => (int)$y)
+            ->toArray();
 
-        $kelompokUsahaData = \Illuminate\Support\Facades\DB::table('kelompok_usaha')
-            ->leftJoin('kelompok_usaha_sub_produk', 'kelompok_usaha.kelompok_id', '=', 'kelompok_usaha_sub_produk.kelompok_id')
-            ->leftJoin('sub_produk', 'kelompok_usaha_sub_produk.sub_produk_id', '=', 'sub_produk.sub_produk_id')
-            ->leftJoin('laporan', function($join) {
-                $join->on('kelompok_usaha.kelompok_id', '=', 'laporan.kelompok_id')
-                      ->where('laporan.status_verifikasi_penyuluh', '=', 'diverifikasi')
-                      ->where('laporan.status_validasi_seksi', '=', 'divalidasi');
+        if (!in_array((int)$currentYear, $availableYears)) {
+            $availableYears[] = (int)$currentYear;
+        }
+        rsort($availableYears);
+
+        $chartQuery = \Illuminate\Support\Facades\DB::table('laporan')
+            ->join('kelompok_usaha', 'laporan.kelompok_id', '=', 'kelompok_usaha.kelompok_id')
+            ->join('sub_produk', 'laporan.sub_produk_id', '=', 'sub_produk.sub_produk_id')
+            ->join('produk', 'sub_produk.produk_id', '=', 'produk.produk_id')
+            ->leftJoin('jadwal_pelaporan', 'laporan.jadwal_id', '=', 'jadwal_pelaporan.jadwal_id')
+            ->leftJoin('kelompok_usaha_sub_produk', function($join) {
+                $join->on('kelompok_usaha_sub_produk.kelompok_id', '=', 'kelompok_usaha.kelompok_id')
+                     ->on('kelompok_usaha_sub_produk.sub_produk_id', '=', 'sub_produk.sub_produk_id');
             })
-            ->leftJoinSub($latestLaporansSub, 'latest_lap', function($join) {
-                $join->on('kelompok_usaha.kelompok_id', '=', 'latest_lap.kelompok_id');
-            })
-            ->leftJoin('laporan as l_stup', 'latest_lap.max_id', '=', 'l_stup.laporan_id')
-            ->select(
-                'kelompok_usaha.kelompok_id',
-                'kelompok_usaha.nama_usaha',
-                'sub_produk.nama_sub_produk as nama_produk',
-                \Illuminate\Support\Facades\DB::raw('COALESCE(SUM(laporan.jumlah_produksi), 0) as total_produksi'),
-                \Illuminate\Support\Facades\DB::raw('COALESCE(MAX(l_stup.jumlah_stup), 0) as total_stup')
+            ->where('laporan.status_verifikasi_penyuluh', '=', 'diverifikasi')
+            ->where('laporan.status_validasi_seksi', '=', 'divalidasi');
+
+        if ($selectedYear && $selectedYear !== 'all') {
+            $chartQuery->whereRaw('EXTRACT(YEAR FROM COALESCE(jadwal_pelaporan.tanggal_mulai, laporan.created_at)) = ?', [$selectedYear]);
+        }
+
+        if ($selectedMonth && $selectedMonth !== 'all') {
+            $chartQuery->whereRaw('EXTRACT(MONTH FROM COALESCE(jadwal_pelaporan.tanggal_mulai, laporan.created_at)) = ?', [$selectedMonth]);
+        }
+
+        $laporanPerProduk = $chartQuery->select(
+                'sub_produk.sub_produk_id',
+                'produk.nama_produk as parent_produk_nama',
+                \Illuminate\Support\Facades\DB::raw("COALESCE(NULLIF(sub_produk.nama_sub_produk, ''), produk.nama_produk) as nama_produk"),
+                'sub_produk.satuan',
+                'produk.indikator_pelaporan',
+                \Illuminate\Support\Facades\DB::raw('COALESCE(SUM(laporan.jumlah_produksi), 0) as total_produksi_vol'),
+                \Illuminate\Support\Facades\DB::raw('COALESCE(SUM(laporan.jumlah_stup), 0) as total_stup_vol'),
+                \Illuminate\Support\Facades\DB::raw('COALESCE(SUM(COALESCE(laporan.jumlah_wni, 0) + COALESCE(laporan.jumlah_wna, 0)), 0) as total_pengunjung_vol'),
+                \Illuminate\Support\Facades\DB::raw('COALESCE(SUM(laporan.target_laporan), SUM(kelompok_usaha_sub_produk.target_sub_produk), 0) as total_target'),
+                \Illuminate\Support\Facades\DB::raw('COUNT(DISTINCT kelompok_usaha.kelompok_id) as total_kelompok'),
+                \Illuminate\Support\Facades\DB::raw('COUNT(laporan.laporan_id) as jumlah_laporan')
             )
-            ->groupBy('kelompok_usaha.kelompok_id', 'kelompok_usaha.nama_usaha', 'sub_produk.nama_sub_produk')
-            ->orderBy('sub_produk.nama_sub_produk')
+            ->groupBy(
+                'sub_produk.sub_produk_id',
+                'sub_produk.nama_sub_produk',
+                'produk.nama_produk',
+                'sub_produk.satuan',
+                'produk.indikator_pelaporan'
+            )
             ->get();
 
-        $uniqueProducts = $kelompokUsahaData->pluck('nama_produk')->unique()->filter()->values()->toArray();
-        $colors = ['#185FA5', '#3B6D11', '#97C459', '#E3A008', '#7E3AF2', '#E02424', '#0694A2'];
-        
-        $productColorMap = [];
-        foreach ($uniqueProducts as $index => $prodName) {
-            $productColorMap[$prodName] = $colors[$index % count($colors)];
+        foreach ($laporanPerProduk as $item) {
+            if ($item->indikator_pelaporan === 'stup') {
+                $item->total_produksi = (float)$item->total_produksi_vol;
+                $item->total_stup = (float)$item->total_stup_vol;
+                $item->menggunakan_stup = true;
+                $item->menggunakan_pengunjung = false;
+            } elseif ($item->indikator_pelaporan === 'pengunjung') {
+                $item->total_produksi = (float)$item->total_pengunjung_vol;
+                $item->satuan = 'Orang';
+                $item->menggunakan_stup = false;
+                $item->menggunakan_pengunjung = true;
+            } else {
+                $item->total_produksi = (float)$item->total_produksi_vol;
+                $item->menggunakan_stup = false;
+                $item->menggunakan_pengunjung = false;
+            }
+
+            $rincianQuery = \Illuminate\Support\Facades\DB::table('kelompok_usaha_sub_produk')
+                ->join('kelompok_usaha', 'kelompok_usaha_sub_produk.kelompok_id', '=', 'kelompok_usaha.kelompok_id')
+                ->leftJoin('laporan', function($join) use ($item) {
+                    $join->on('laporan.kelompok_id', '=', 'kelompok_usaha.kelompok_id')
+                         ->where('laporan.sub_produk_id', '=', $item->sub_produk_id)
+                         ->where('laporan.status_verifikasi_penyuluh', '=', 'diverifikasi')
+                         ->where('laporan.status_validasi_seksi', '=', 'divalidasi');
+                })
+                ->leftJoin('jadwal_pelaporan', 'laporan.jadwal_id', '=', 'jadwal_pelaporan.jadwal_id')
+                ->where('kelompok_usaha_sub_produk.sub_produk_id', $item->sub_produk_id);
+
+            if ($selectedYear && $selectedYear !== 'all') {
+                $rincianQuery->where(function($q) use ($selectedYear) {
+                    $q->whereNull('laporan.laporan_id')
+                      ->orWhereRaw('EXTRACT(YEAR FROM COALESCE(jadwal_pelaporan.tanggal_mulai, laporan.created_at)) = ?', [$selectedYear]);
+                });
+            }
+            if ($selectedMonth && $selectedMonth !== 'all') {
+                $rincianQuery->where(function($q) use ($selectedMonth) {
+                    $q->whereNull('laporan.laporan_id')
+                      ->orWhereRaw('EXTRACT(MONTH FROM COALESCE(jadwal_pelaporan.tanggal_mulai, laporan.created_at)) = ?', [$selectedMonth]);
+                });
+            }
+
+            $rincianList = $rincianQuery->select(
+                    'kelompok_usaha.nama_usaha',
+                    \Illuminate\Support\Facades\DB::raw('COALESCE(SUM(laporan.jumlah_produksi), 0) as total_produksi_raw'),
+                    \Illuminate\Support\Facades\DB::raw('COALESCE(SUM(laporan.jumlah_stup), 0) as total_stup_raw'),
+                    \Illuminate\Support\Facades\DB::raw('COALESCE(SUM(laporan.jumlah_wni), 0) as total_wni_raw'),
+                    \Illuminate\Support\Facades\DB::raw('COALESCE(SUM(laporan.jumlah_wna), 0) as total_wna_raw'),
+                    \Illuminate\Support\Facades\DB::raw('COALESCE(SUM(COALESCE(laporan.jumlah_wni, 0) + COALESCE(laporan.jumlah_wna, 0)), 0) as total_pengunjung_raw'),
+                    \Illuminate\Support\Facades\DB::raw('COALESCE(MAX(laporan.target_laporan), MAX(kelompok_usaha_sub_produk.target_sub_produk), 0) as total_target_raw')
+                )
+                ->groupBy('kelompok_usaha.kelompok_id', 'kelompok_usaha.nama_usaha')
+                ->get()
+                ->map(function($r) use ($item) {
+                    $r->total_produksi_kelompok = (float)$r->total_produksi_raw;
+                    $r->total_stup_kelompok = (float)$r->total_stup_raw;
+                    $r->total_wni_kelompok = (float)$r->total_wni_raw;
+                    $r->total_wna_kelompok = (float)$r->total_wna_raw;
+                    $r->total_pengunjung_kelompok = (float)$r->total_pengunjung_raw;
+                    $r->total_target_kelompok = (float)$r->total_target_raw;
+                    return $r;
+                });
+
+            $item->rincian_kelompok = $rincianList;
         }
-        
-        $labels = [];
-        $produksiValues = [];
-        $stupValues = [];
-        $barColors = [];
-        
-        foreach ($kelompokUsahaData as $row) {
-            $labels[] = strtoupper($row->nama_usaha);
-            $produksiValues[] = (int)$row->total_produksi;
-            $stupValues[] = (int)$row->total_stup;
-            $barColors[] = $productColorMap[$row->nama_produk] ?? '#9ca3af';
-        }
 
-        $allValidReports = Laporan::with(['subProduk.produk', 'kelompokUsaha', 'jadwal'])
-            ->where('status_verifikasi_penyuluh', 'diverifikasi')
-            ->where('status_validasi_seksi', 'divalidasi')
-            ->get()
-            ->map(function($l) {
-                $carbonDate = $l->jadwal 
-                    ? \Carbon\Carbon::parse($l->jadwal->tanggal_mulai)
-                    : \Carbon\Carbon::parse($l->created_at);
-                $tahun = $carbonDate->year;
-                $bulan = $carbonDate->month;
-                    
-                return [
-                    'laporan_id' => $l->laporan_id,
-                    'kelompok_id' => $l->kelompok_id,
-                    'nama_usaha' => $l->kelompokUsaha->nama_usaha ?? '-',
-                    'produk_id' => $l->subProduk->produk_id ?? null,
-                    'nama_produk' => $l->subProduk && $l->subProduk->nama_sub_produk 
-                        ? ($l->subProduk->produk->nama_produk ?? '') . ' - ' . $l->subProduk->nama_sub_produk 
-                        : ($l->subProduk->produk->nama_produk ?? '-'),
-                    'nama_produk_singkat' => $l->subProduk && $l->subProduk->nama_sub_produk 
-                        ? $l->subProduk->nama_sub_produk 
-                        : ($l->subProduk->produk->nama_produk ?? '-'),
-                    'kategori_produk' => $l->subProduk->produk->kategoriProduk->nama_kategori ?? null,
-                    'satuan' => $l->subProduk->satuan ?? '',
-                    'tahun' => $tahun,
-                    'bulan' => $bulan,
-                    'jumlah_produksi' => (int)$l->jumlah_produksi,
-                    'jumlah_stup' => (int)$l->jumlah_stup,
-                    'jumlah_wna' => (int)($l->jumlah_wna ?? 0),
-                    'jumlah_wni' => (int)($l->jumlah_wni ?? 0),
-                    'menggunakan_stup' => (bool)($l->subProduk->produk->menggunakan_stup ?? false),
-                    'menggunakan_pengunjung' => (bool)($l->subProduk->produk->menggunakan_pengunjung ?? false),
-                ];
-            });
-
-        $registeredProducts = \App\Models\Produk::with(['kategoriProduk', 'subProduks'])->get()->map(function($p) {
-            return [
-                'produk_id' => $p->produk_id,
-                'nama_produk' => $p->nama_produk,
-                'kategori_produk' => $p->kategoriProduk->nama_kategori ?? null,
-                'menggunakan_stup' => (bool)$p->menggunakan_stup,
-                'menggunakan_pengunjung' => (bool)$p->menggunakan_pengunjung,
-                'menggunakan_target' => (bool)$p->menggunakan_target,
-                'sub_produks' => $p->subProduks->map(function($sp) {
-                    return [
-                        'sub_produk_id' => $sp->sub_produk_id,
-                        'nama_sub_produk' => $sp->nama_sub_produk,
-                        'satuan' => $sp->satuan,
-                    ];
-                })->toArray(),
-            ];
-        });
-
-        $availableYears = $allValidReports->pluck('tahun')->unique()->sortDesc()->values()->toArray();
-        if (empty($availableYears)) {
-            $availableYears = [2026];
+        $maxJumlah = 1;
+        foreach ($laporanPerProduk as $item) {
+            $maxVal = max((float)$item->total_produksi, (float)$item->total_target);
+            if ($maxVal > $maxJumlah) {
+                $maxJumlah = $maxVal;
+            }
         }
 
         // Aktivitas terbaru: 5 laporan terakhir
@@ -199,8 +220,8 @@ Route::get('/dashboard', function () {
         return view('dashboard', compact(
             'userCount','penyuluhCount','kelompokCount','produkCount',
             'laporanCount','laporanValid',
-            'labels','produksiValues','stupValues','barColors','productColorMap',
-            'allValidReports','registeredProducts','availableYears',
+            'laporanPerProduk','maxJumlah','availableYears',
+            'selectedYear','selectedMonth',
             'aktivitasTerbaru','monitoringKelompok'
         ));
     }
@@ -278,7 +299,6 @@ Route::middleware('role:Admin')->prefix('admin')->group(function () {
     Route::resource('kphl', App\Http\Controllers\Admin\KphlController::class);
     Route::resource('penyuluh', App\Http\Controllers\Admin\PenyuluhController::class);
     Route::resource('kelompok', App\Http\Controllers\Admin\KelompokUsahaController::class);
-    Route::resource('komoditas', App\Http\Controllers\Admin\KomoditasController::class);
     Route::resource('lembaga', App\Http\Controllers\Admin\LembagaController::class);
     Route::resource('kategori-produk', App\Http\Controllers\Admin\KategoriProdukController::class);
     Route::resource('produk', App\Http\Controllers\Admin\ProdukController::class);
@@ -312,6 +332,8 @@ Route::middleware('role:Kepala KPHL')->prefix('kphl')->group(function () {
 // SEKSI AREA
 Route::middleware('role:Seksi')->prefix('seksi')->group(function () {
     Route::get('/dashboard', [App\Http\Controllers\Seksi\SeksiDashboardController::class, 'index'])->name('seksi.dashboard');
+    Route::get('/riwayat', [App\Http\Controllers\Seksi\SeksiDashboardController::class, 'riwayat'])->name('seksi.riwayat');
+    Route::get('/download-laporan', [App\Http\Controllers\Seksi\SeksiDashboardController::class, 'downloadLaporan'])->name('seksi.download');
     Route::get('/jadwal', [App\Http\Controllers\Seksi\JadwalSeksiController::class, 'index'])->name('seksi.jadwal.index');
     Route::post('/jadwal', [App\Http\Controllers\Seksi\JadwalSeksiController::class, 'store'])->name('seksi.jadwal.store');
     Route::put('/jadwal/{id}', [App\Http\Controllers\Seksi\JadwalSeksiController::class, 'update'])->name('seksi.jadwal.update');

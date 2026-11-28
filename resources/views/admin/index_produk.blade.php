@@ -48,11 +48,11 @@
         <div>
             <select id="filterSatuan" onchange="filterTable()" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-[#4F6F52] outline-none text-xs text-gray-600 font-bold cursor-pointer shadow-sm transition-all duration-300">
                 <option value="">Semua Satuan</option>
-                <option value="KG">KG</option>
-                <option value="TON">TON</option>
-                <option value="LITER">LITER</option>
+                <option value="KG">Kg</option>
+                <option value="TON">Ton</option>
+                <option value="LITER">Liter</option>
                 <option value="M3">M³</option>
-                <option value="ORANG">ORANG</option>
+                <option value="ORANG">Orang</option>
             </select>
         </div>
     </div>
@@ -195,14 +195,30 @@
                         @if($namedSubs->count() > 0)
                             <div class="space-y-1">
                                 @foreach($namedSubs as $sp)
-                                <div class="text-xs text-gray-600 font-semibold uppercase">
-                                    {{ $sp->satuan }}
+                                @php
+                                    $sat = strtolower($sp->satuan ?? '');
+                                    $fmtSat = match($sat) {
+                                        'm3' => 'M³',
+                                        'kg' => 'Kg',
+                                        default => ucfirst($sat)
+                                    };
+                                @endphp
+                                <div class="text-xs text-gray-600 font-semibold">
+                                    {{ $fmtSat }}
                                 </div>
                                 @endforeach
                             </div>
                         @elseif($defaultSub)
-                            <span class="text-xs font-semibold text-gray-700 uppercase">
-                                {{ $defaultSub->satuan }}
+                            @php
+                                $sat = strtolower($defaultSub->satuan ?? '');
+                                $fmtSat = match($sat) {
+                                    'm3' => 'M³',
+                                    'kg' => 'Kg',
+                                    default => ucfirst($sat)
+                                };
+                            @endphp
+                            <span class="text-xs font-semibold text-gray-700">
+                                {{ $fmtSat }}
                             </span>
                         @else
                             <span class="text-gray-400 text-xs">-</span>
@@ -243,26 +259,43 @@
                         {{ $item->kelompokUsahas()->count() }}
                     </td>
                     <td class="py-3 px-4 border border-gray-200/60">
-                        <div class="flex justify-center gap-3">
+                        <div class="flex justify-center gap-2">
                             <button onclick="openEditModal({{ json_encode([
-                                'produk_id'   => $item->produk_id,
-                                'kategori_id' => $item->kategori_id,
-                                'nama_produk' => $item->nama_produk,
-                                'tipe_produk' => $item->tipe_produk,
-                                'jenis_pelaporan' => $item->jenis_pelaporan,
-                                'indikator_pelaporan' => $item->indikator_pelaporan,
-                                'aturan_pelaporan' => $item->aturan_pelaporan,
-                                'satuan_default' => optional($item->subProduks->firstWhere('nama_sub_produk', null))->satuan,
-                                'sub_produks' => $item->subProduks
-                                    ->filter(fn($s) => !is_null($s->nama_sub_produk))
-                                    ->values()
-                                    ->map(fn($s) => ['nama' => $s->nama_sub_produk, 'satuan' => $s->satuan])
-                            ]) }})"
-                               class="w-9 h-9 flex items-center justify-center text-[#4F6F52] bg-[#4F6F52]/10 hover:bg-[#4F6F52] hover:text-white rounded-xl transition-all duration-300 shadow-sm" title="Detail / Edit Produk">
+                                 'produk_id'   => $item->produk_id,
+                                 'kategori_id' => $item->kategori_id,
+                                 'nama_produk' => $item->nama_produk,
+                                 'tipe_produk' => $item->tipe_produk,
+                                 'jenis_pelaporan' => $item->jenis_pelaporan,
+                                 'indikator_pelaporan' => $item->indikator_pelaporan,
+                                 'aturan_pelaporan' => $item->aturan_pelaporan,
+                                 'satuan_default' => optional($item->subProduks->firstWhere('nama_sub_produk', null))->satuan,
+                                 'sub_produks' => $item->subProduks
+                                     ->filter(fn($s) => !is_null($s->nama_sub_produk))
+                                     ->values()
+                                     ->map(fn($s) => ['nama' => $s->nama_sub_produk, 'satuan' => $s->satuan])
+                            ]) }}, false)"
+                               class="w-9 h-9 flex items-center justify-center text-[#4F6F52] bg-[#4F6F52]/10 hover:bg-[#4F6F52] hover:text-white rounded-xl transition-all duration-300 shadow-sm" title="Lihat Detail Produk">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                             </button>
+                            <button onclick="openEditModal({{ json_encode([
+                                 'produk_id'   => $item->produk_id,
+                                 'kategori_id' => $item->kategori_id,
+                                 'nama_produk' => $item->nama_produk,
+                                 'tipe_produk' => $item->tipe_produk,
+                                 'jenis_pelaporan' => $item->jenis_pelaporan,
+                                 'indikator_pelaporan' => $item->indikator_pelaporan,
+                                 'aturan_pelaporan' => $item->aturan_pelaporan,
+                                 'satuan_default' => optional($item->subProduks->firstWhere('nama_sub_produk', null))->satuan,
+                                 'sub_produks' => $item->subProduks
+                                     ->filter(fn($s) => !is_null($s->nama_sub_produk))
+                                     ->values()
+                                     ->map(fn($s) => ['nama' => $s->nama_sub_produk, 'satuan' => $s->satuan])
+                            ]) }}, true)"
+                               class="w-9 h-9 flex items-center justify-center text-amber-600 bg-amber-50 hover:bg-amber-500 hover:text-white rounded-xl transition-all duration-300 shadow-sm border border-amber-200/60" title="Edit Data Produk">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                            </button>
                             <button onclick="openDeleteModal('{{ $item->produk_id }}', '{{ $item->nama_produk }}')"
-                               class="w-9 h-9 flex items-center justify-center text-red-600 bg-red-50 hover:bg-red-600 hover:text-white rounded-xl transition-all duration-300 shadow-sm">
+                               class="w-9 h-9 flex items-center justify-center text-red-600 bg-red-50 hover:bg-red-600 hover:text-white rounded-xl transition-all duration-300 shadow-sm" title="Hapus Produk">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                             </button>
                         </div>
@@ -293,7 +326,7 @@
 
 <!-- ══════════════════════════ MODAL TAMBAH ══════════════════════════ -->
 <div id="modalTambah" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0 modal-content">
+    <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0 modal-content">
         {{-- Header --}}
         <div class="relative bg-[#1A3636] px-7 pt-6 pb-5">
             <span class="text-[10px] font-black uppercase tracking-[0.18em] text-[#97c27b] block mb-1">Manajemen Produk</span>
@@ -386,7 +419,7 @@
 
 <!-- ══════════════════════════ MODAL EDIT ══════════════════════════ -->
 <div id="modalEdit" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0 modal-content">
+    <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0 modal-content">
         {{-- Header --}}
         <div class="relative bg-[#1A3636] px-7 pt-6 pb-5 flex items-center justify-between">
             <div>
@@ -671,7 +704,7 @@
     }
 
     // ── Open view/edit modal ──────────────────────────────────────────
-    function openEditModal(item) {
+    function openEditModal(item, startInEditMode = false) {
         var form = document.getElementById('formEdit');
         form.action = '/admin/produk/' + item.produk_id;
         document.getElementById('edit_kategori_id').value = item.kategori_id;
@@ -693,12 +726,15 @@
             document.getElementById('edit_satuan').value = item.satuan_default || '';
         }
 
-        // Set inputs to disabled/readonly for view mode
-        setFormInputsState('formEdit', true);
-        document.getElementById('modalProdukTitle').innerText = "Detail Data Produk";
-        document.getElementById('modalProdukSubtitle').innerText = "Informasi detail produk yang dikelola kelompok binaan";
-        document.getElementById('btnToggleEditProduk').classList.remove('hidden');
-        document.getElementById('editProdukActions').classList.add('hidden');
+        if (startInEditMode) {
+            enableProdukEditMode();
+        } else {
+            setFormInputsState('formEdit', true);
+            document.getElementById('modalProdukTitle').innerText = "Detail Data Produk";
+            document.getElementById('modalProdukSubtitle').innerText = "Informasi detail produk yang dikelola kelompok binaan";
+            document.getElementById('btnToggleEditProduk').classList.remove('hidden');
+            document.getElementById('editProdukActions').classList.add('hidden');
+        }
 
         openModal('modalEdit');
     }

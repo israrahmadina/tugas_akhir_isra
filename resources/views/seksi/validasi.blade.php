@@ -12,7 +12,7 @@
     </div>
     <div>
         <h1 class="text-2xl font-bold text-[#1A3636] leading-tight">Validasi Laporan</h1>
-        <p class="text-sm text-gray-500 mt-0.5 font-medium">Validasi laporan perkembangan kelompok usaha binaan yang telah diverifikasi oleh penyuluh.</p>
+        <p class="text-sm text-gray-500 mt-0.5 font-medium">Validasi laporan perkembangan kelompok binaan yang telah diverifikasi oleh penyuluh.</p>
     </div>
 </div>
 
@@ -111,7 +111,7 @@
                                         <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                         </svg>
-                                        Pelapor: Kelompok Usaha
+                                        Pelapor: Kelompok Binaan
                                     </span>
                                 @endif
                             @endif
@@ -218,31 +218,66 @@
             @csrf
             
             <div class="p-8 space-y-6 max-h-[60vh] overflow-y-auto custom-scrollbar">
-                <!-- Info Kelompok & Produk -->
-                <div class="grid grid-cols-2 gap-4 p-5 bg-gray-50 rounded-2xl border border-gray-100">
-                    <div>
-                        <span class="text-[9px] text-gray-400 font-black uppercase tracking-widest block mb-0.5">Kelompok Binaan</span>
-                        <span id="detailKelompok" class="text-xs font-bold text-gray-700">-</span>
+                <!-- Info Section -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2 pb-2 border-b border-gray-100">
+                        <div class="w-1.5 h-4 bg-[#4F6F52] rounded-full"></div>
+                        <h4 class="text-xs font-black text-gray-700 uppercase tracking-wider">Identitas Pelapor & Kelompok Binaan</h4>
                     </div>
-                    <div>
-                        <span class="text-[9px] text-gray-400 font-black uppercase tracking-widest block mb-0.5">Produk</span>
-                        <span id="detailProduk" class="text-xs font-bold text-[#4F6F52]">-</span>
+
+                    <!-- Box Akun Pelapor Sebenarnya -->
+                    <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-900/5 to-teal-900/5 border border-emerald-800/15 flex items-center justify-between shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-[#1A3636] text-[#D6BD98] flex items-center justify-center font-bold shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest block">Akun Pengirim Laporan</span>
+                                <span id="detailPelaporSebenarnya" class="text-sm font-extrabold text-[#1A3636]">-</span>
+                            </div>
+                        </div>
+                        <span id="detailBadgeTipePelapor" class="text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-xl shadow-sm"></span>
                     </div>
-                    <div>
-                        <span class="text-[9px] text-gray-400 font-black uppercase tracking-widest block mb-0.5">Ketua / Pengelola Kelompok</span>
-                        <span id="detailPengelolaKelompok" class="text-xs font-bold text-gray-800">-</span>
-                    </div>
-                    <div>
-                        <span class="text-[9px] text-gray-400 font-black uppercase tracking-widest block mb-0.5">Lembaga Pembina</span>
-                        <span id="detailLembaga" class="text-xs font-bold text-gray-800">-</span>
-                    </div>
-                    <div>
-                        <span class="text-[9px] text-gray-400 font-black uppercase tracking-widest block mb-0.5">Kontak Kelompok</span>
-                        <span id="detailKontakKelompok" class="text-xs font-normal text-gray-600">-</span>
-                    </div>
-                    <div>
-                        <span class="text-[9px] text-gray-400 font-black uppercase tracking-widest block mb-0.5">Pengelola Lembaga Pembina</span>
-                        <span id="detailPengelolaLembaga" class="text-xs font-normal text-gray-600">-</span>
+
+                    <!-- Grid Details -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <!-- Kelompok Binaan -->
+                        <div class="p-3.5 bg-gray-50/80 rounded-2xl border border-gray-150/70 hover:border-gray-200 transition-all flex flex-col justify-between">
+                            <span class="text-[9px] font-extrabold text-gray-400 uppercase tracking-wider mb-1">Kelompok Binaan</span>
+                            <span id="detailKelompok" class="text-sm font-extrabold text-[#1A3636]">-</span>
+                        </div>
+
+                        <!-- Komoditas & Produk -->
+                        <div class="p-3.5 bg-gray-50/80 rounded-2xl border border-gray-150/70 hover:border-gray-200 transition-all flex flex-col justify-between">
+                            <span class="text-[9px] font-extrabold text-gray-400 uppercase tracking-wider mb-1">Komoditas & Produk</span>
+                            <span id="detailProduk" class="text-sm font-extrabold text-[#4F6F52]">-</span>
+                        </div>
+
+                        <!-- Ketua Kelompok -->
+                        <div class="p-3.5 bg-gray-50/80 rounded-2xl border border-gray-150/70 hover:border-gray-200 transition-all flex flex-col justify-between">
+                            <span class="text-[9px] font-extrabold text-gray-400 uppercase tracking-wider mb-1">Ketua / Pengelola Kelompok</span>
+                            <span id="detailPengelolaKelompok" class="text-xs font-bold text-gray-800">-</span>
+                        </div>
+
+                        <!-- Lembaga Pembina -->
+                        <div class="p-3.5 bg-gray-50/80 rounded-2xl border border-gray-150/70 hover:border-gray-200 transition-all flex flex-col justify-between">
+                            <span class="text-[9px] font-extrabold text-gray-400 uppercase tracking-wider mb-1">Lembaga Pembina</span>
+                            <span id="detailLembaga" class="text-xs font-bold text-gray-800">-</span>
+                        </div>
+
+                        <!-- Kontak & Email Kelompok -->
+                        <div class="p-3.5 bg-gray-50/80 rounded-2xl border border-gray-150/70 hover:border-gray-200 transition-all flex flex-col justify-between">
+                            <span class="text-[9px] font-extrabold text-gray-400 uppercase tracking-wider mb-1">Kontak & Email Kelompok</span>
+                            <span id="detailKontakKelompok" class="text-xs font-semibold text-gray-600 truncate">-</span>
+                        </div>
+
+                        <!-- Pengelola Lembaga Pembina -->
+                        <div class="p-3.5 bg-gray-50/80 rounded-2xl border border-gray-150/70 hover:border-gray-200 transition-all flex flex-col justify-between">
+                            <span class="text-[9px] font-extrabold text-gray-400 uppercase tracking-wider mb-1">Pengelola Lembaga Pembina</span>
+                            <span id="detailPengelolaLembaga" class="text-xs font-semibold text-gray-600 truncate">-</span>
+                        </div>
                     </div>
                 </div>
 
@@ -519,6 +554,31 @@
         document.getElementById('detailKelompok').innerText = kelompokUsaha ? (kelompokUsaha.nama_usaha || kelompokUsaha.nama_kelompok || '-') : '-';
         
         // Populate reporter identitas details
+        const firstLap = p.laporans && p.laporans.length > 0 ? (p.laporans[0] || p.laporans.first) : null;
+        const identitas = firstLap ? firstLap.identitas_pelapor : null;
+
+        if (identitas) {
+            const namaPelaporText = (identitas.akun_penginput && identitas.akun_penginput !== '-') 
+                ? identitas.akun_penginput 
+                : (identitas.nama_pelapor && identitas.nama_pelapor !== '-' ? identitas.nama_pelapor : (kelompokUsaha ? (kelompokUsaha.nama_usaha || '-') : '-'));
+            
+            document.getElementById('detailPelaporSebenarnya').innerText = namaPelaporText;
+            const badge = document.getElementById('detailBadgeTipePelapor');
+            badge.innerText = identitas.tipe_pelapor || 'Kelompok Binaan';
+            if (identitas.is_lembaga) {
+                badge.className = 'text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-xl bg-blue-100 text-blue-800 border border-blue-200';
+            } else {
+                badge.className = 'text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200';
+            }
+        } else {
+            const userKelompokFallback = kelompokUsaha ? kelompokUsaha.user : null;
+            const fallbackNama = userKelompokFallback ? userKelompokFallback.nama : (kelompokUsaha ? (kelompokUsaha.nama_usaha || 'Kelompok Binaan') : 'Kelompok Binaan');
+            document.getElementById('detailPelaporSebenarnya').innerText = fallbackNama;
+            const badge = document.getElementById('detailBadgeTipePelapor');
+            badge.innerText = 'Kelompok Binaan';
+            badge.className = 'text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200';
+        }
+
         const userKelompok = kelompokUsaha ? kelompokUsaha.user : null;
         const lembaga = kelompokUsaha ? kelompokUsaha.lembaga : null;
         const userLembaga = lembaga ? lembaga.user : null;
@@ -611,14 +671,43 @@
             list.appendChild(prodDiv);
         });
 
-        // Add Jumlah Stup if present
-        if (p.jumlah_stup !== null && p.jumlah_stup !== undefined) {
+        // Add Jumlah Stup Awal if present
+        let stupAwalVal = p.jumlah_stup_awal;
+        if ((stupAwalVal === null || stupAwalVal === undefined) && p.laporans) {
+            const firstLapWithAwal = p.laporans.find(l => l.jumlah_stup_awal !== null && l.jumlah_stup_awal !== undefined);
+            if (firstLapWithAwal) {
+                stupAwalVal = firstLapWithAwal.jumlah_stup_awal;
+            }
+        }
+
+        if (stupAwalVal !== null && stupAwalVal !== undefined) {
+            const stupAwalDiv = document.createElement('div');
+            stupAwalDiv.className = 'flex flex-col gap-1 p-3.5 bg-amber-50/70 rounded-2xl border border-amber-200/70 col-span-1 shadow-sm';
+            stupAwalDiv.innerHTML = `
+                <div class="flex justify-between items-center w-full">
+                    <span class="text-[10px] font-black text-amber-800 uppercase tracking-wider">Jumlah Stup Awal</span>
+                    <span class="text-sm font-extrabold text-amber-900">${stupAwalVal} Kotak</span>
+                </div>
+            `;
+            list.appendChild(stupAwalDiv);
+        }
+
+        // Add Jumlah Stup Saat Ini
+        let stupVal = p.jumlah_stup;
+        if ((stupVal === null || stupVal === undefined) && p.laporans) {
+            const firstLapWithStup = p.laporans.find(l => l.jumlah_stup !== null && l.jumlah_stup !== undefined);
+            if (firstLapWithStup) {
+                stupVal = firstLapWithStup.jumlah_stup;
+            }
+        }
+
+        if (stupVal !== null && stupVal !== undefined) {
             const stupDiv = document.createElement('div');
-            stupDiv.className = 'flex flex-col gap-1 p-3 bg-gray-50 rounded-xl border border-gray-100 col-span-1';
+            stupDiv.className = 'flex flex-col gap-1 p-3.5 bg-emerald-50/70 rounded-2xl border border-emerald-200/70 col-span-1 shadow-sm';
             stupDiv.innerHTML = `
                 <div class="flex justify-between items-center w-full">
-                    <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Jumlah Stup</span>
-                    <span class="text-sm font-bold text-[#4F6F52]">${p.jumlah_stup}</span>
+                    <span class="text-[10px] font-black text-emerald-800 uppercase tracking-wider">Jumlah Stup Saat Ini</span>
+                    <span class="text-sm font-extrabold text-emerald-900">${stupVal} Kotak</span>
                 </div>
             `;
             list.appendChild(stupDiv);
@@ -627,11 +716,11 @@
         // Add Jumlah WNA if present
         if (p.jumlah_wna !== null && p.jumlah_wna !== undefined) {
             const wnaDiv = document.createElement('div');
-            wnaDiv.className = 'flex flex-col gap-1 p-3 bg-gray-50 rounded-xl border border-gray-100 col-span-1';
+            wnaDiv.className = 'flex flex-col gap-1 p-3.5 bg-gray-50 rounded-2xl border border-gray-150 col-span-1 shadow-sm';
             wnaDiv.innerHTML = `
                 <div class="flex justify-between items-center w-full">
-                    <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Pengunjung WNA</span>
-                    <span class="text-sm font-bold text-[#4F6F52]">${p.jumlah_wna} Orang</span>
+                    <span class="text-[10px] font-black text-gray-500 uppercase tracking-wider">Pengunjung WNA</span>
+                    <span class="text-sm font-extrabold text-[#4F6F52]">${p.jumlah_wna} Orang</span>
                 </div>
             `;
             list.appendChild(wnaDiv);
@@ -640,11 +729,11 @@
         // Add Jumlah WNI if present
         if (p.jumlah_wni !== null && p.jumlah_wni !== undefined) {
             const wniDiv = document.createElement('div');
-            wniDiv.className = 'flex flex-col gap-1 p-3 bg-gray-50 rounded-xl border border-gray-100 col-span-1';
+            wniDiv.className = 'flex flex-col gap-1 p-3.5 bg-gray-50 rounded-2xl border border-gray-150 col-span-1 shadow-sm';
             wniDiv.innerHTML = `
                 <div class="flex justify-between items-center w-full">
-                    <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Pengunjung WNI</span>
-                    <span class="text-sm font-bold text-[#4F6F52]">${p.jumlah_wni} Orang</span>
+                    <span class="text-[10px] font-black text-gray-500 uppercase tracking-wider">Pengunjung WNI</span>
+                    <span class="text-sm font-extrabold text-[#4F6F52]">${p.jumlah_wni} Orang</span>
                 </div>
             `;
             list.appendChild(wniDiv);
@@ -654,24 +743,46 @@
         if (p.buktis && p.buktis.length > 0) {
             p.buktis.forEach(bukti => {
                 const buktiDiv = document.createElement('div');
-                buktiDiv.className = 'flex flex-col gap-1 p-3 bg-gray-50 rounded-xl border border-gray-100 col-span-1';
+                buktiDiv.className = 'flex flex-col gap-2 p-4 bg-gray-50/80 rounded-2xl border border-gray-200/80 col-span-2 shadow-sm';
                 const isPdf = bukti.file_path.toLowerCase().endsWith('.pdf');
-                const contentHtml = isPdf 
-                    ? `<a href="/storage/${bukti.file_path}" target="_blank" class="text-blue-500 hover:text-blue-700 underline font-bold text-xs inline-flex items-center gap-1.5 mt-2">
-                         <svg class="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a2 2 0 00-2 2v8a2 2 0 002 2h6a2 2 0 002-2V6l-4-4H9z"/></svg>
-                         Lihat Dokumen PDF
-                       </a>`
-                    : `<a href="/storage/${bukti.file_path}" target="_blank" class="inline-block mt-2">
-                         <img src="/storage/${bukti.file_path}" class="w-full max-w-[200px] h-32 object-cover rounded-xl border border-gray-200 hover:scale-[1.03] transition-transform" />
-                       </a>`;
-                buktiDiv.innerHTML = `
-                    <div class="flex flex-col w-full">
-                        <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">${isPdf ? 'Bukti Dokumen' : 'Bukti Foto'}</span>
-                        <div class="mt-1">
-                            ${contentHtml}
+                
+                let contentHtml = '';
+                if (isPdf) {
+                    contentHtml = `
+                        <div class="w-full flex flex-col gap-2">
+                            <div class="relative w-full h-64 rounded-xl overflow-hidden border border-gray-300 bg-gray-900 shadow-inner">
+                                <iframe src="/storage/${bukti.file_path}#toolbar=0&navpanes=0" class="w-full h-full rounded-xl pointer-events-none opacity-95"></iframe>
+                            </div>
+                            <div class="flex items-center justify-between pt-1">
+                                <span class="text-[11px] font-bold text-gray-600 flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-red-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a2 2 0 00-2 2v8a2 2 0 002 2h6a2 2 0 002-2V6l-4-4H9z"/></svg>
+                                    ${bukti.keterangan || 'Dokumen PDF Bukti Pelaporan'}
+                                </span>
+                                <a href="/storage/${bukti.file_path}" target="_blank" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-[10px] uppercase tracking-wider rounded-xl transition-all shadow-sm flex items-center gap-1.5 shrink-0">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    Buka Full PDF
+                                </a>
+                            </div>
                         </div>
-                        ${bukti.keterangan ? `<span class="text-[10px] text-gray-400 mt-1">${bukti.keterangan}</span>` : ''}
-                    </div>
+                    `;
+                } else {
+                    contentHtml = `
+                        <div class="flex flex-col gap-2">
+                            <a href="/storage/${bukti.file_path}" target="_blank" class="inline-block group relative rounded-xl overflow-hidden border border-gray-200">
+                                <img src="/storage/${bukti.file_path}" class="w-full max-w-sm h-48 object-cover rounded-xl group-hover:scale-105 transition-transform duration-300" />
+                                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    Lihat Foto Penuh
+                                </div>
+                            </a>
+                            ${bukti.keterangan ? `<span class="text-[11px] font-medium text-gray-500">${bukti.keterangan}</span>` : ''}
+                        </div>
+                    `;
+                }
+
+                buktiDiv.innerHTML = `
+                    <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">${isPdf ? 'Lampiran Dokumen PDF' : 'Lampiran Foto Bukti'}</span>
+                    ${contentHtml}
                 `;
                 list.appendChild(buktiDiv);
             });

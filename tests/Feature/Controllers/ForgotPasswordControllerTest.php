@@ -23,18 +23,21 @@ class ForgotPasswordControllerTest extends TestCase
             'email' => 'tidakada@example.com',
         ]);
 
+        $response->assertStatus(302);
         $response->assertSessionHasErrors('email');
     }
 
     public function test_show_otp_form_redirects_jika_tidak_ada_sesi_email()
     {
         $response = $this->get(route('forgot.otp'));
+        $response->assertStatus(302);
         $response->assertRedirect(route('forgot.password'));
     }
 
     public function test_show_reset_form_redirects_jika_tidak_ada_sesi_verified()
     {
         $response = $this->get(route('forgot.reset'));
+        $response->assertStatus(302);
         $response->assertRedirect(route('forgot.password'));
     }
 }

@@ -172,7 +172,7 @@
             <!-- Text Contents -->
             <h3 class="text-2xl font-black text-[#1A3636] font-outfit mb-3 tracking-tight">Registrasi Berhasil!</h3>
             <p class="text-sm text-gray-500 mb-8 leading-relaxed">
-                Akun kelompok usaha Anda telah berhasil didaftarkan. Silakan masuk menggunakan email dan password yang baru saja Anda daftarkan.
+                Akun kelompok binaan Anda telah berhasil didaftarkan. Silakan masuk menggunakan email dan password yang baru saja Anda daftarkan.
             </p>
 
             <!-- Action Button -->

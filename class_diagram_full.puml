@@ -1,0 +1,301 @@
+@startuml ClassDiagram
+
+' =======================================================
+' PENGATURAN TAMPILAN RESMI PLANTUML (ANTI-HILANG TEKS)
+' =======================================================
+skinparam handwritten false
+skinparam monochrome false
+skinparam shadowing false
+skinparam linetype ortho
+hide circle
+
+' Mengubah ikon bulat hijau/merah menjadi simbol teks (+ / -) seperti di gambar acuan
+skinparam classAttributeIconStyle false
+
+' Font standar universal (pasti muncul di semua browser, web, & VS Code)
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam defaultFontColor #000000
+
+' Warna kotak krem/peach lembut dengan garis tepi cokelat hangat
+skinparam ClassBorderColor #B86B43
+skinparam ClassBackgroundColor #FFF8F1
+skinparam ClassHeaderBackgroundColor #FCECDD
+skinparam ClassFontColor #000000
+skinparam ClassAttributeFontColor #000000
+skinparam ArrowColor #5A7492
+skinparam ArrowThickness 1.1
+
+frame "class Classdiagram" {
+
+    ' ===================================================
+    ' BASE CONTROLLER (POSISI ATAS TENGAH)
+    ' ===================================================
+    class Controller {
+    }
+
+    ' ===================================================
+    ' CONTROLLER SISI KIRI (USER & KELOMPOK USAHA)
+    ' ===================================================
+    class AuthController {
+        + editProfile()
+        + login()
+        + logout()
+        + register()
+        + showLoginForm()
+        + updateProfile()
+    }
+
+    class SeksiController {
+        + create()
+        + destroy()
+        + edit()
+        + index()
+        + show(): int
+        + store()
+        + update()
+    }
+
+    class KphlController {
+        + create()
+        + destroy()
+        + edit()
+        + index()
+        + show()
+        + store()
+        + update()
+    }
+
+    class PenyuluhController {
+        + create()
+        + destroy()
+        + edit()
+        + index()
+        + show()
+        + store()
+        + update()
+    }
+
+    class LembagaController {
+        + create()
+        + destroy()
+        + edit()
+        + index()
+        + show()
+        + store()
+        + update()
+    }
+
+    class KelompokUsahaController {
+        + create()
+        + destroy()
+        + edit()
+        + index()
+        + show()
+        + store()
+        + update()
+    }
+
+    class JadwalSeksiController {
+        + destroy()
+        + index()
+        + show()
+        + update()
+    }
+
+    ' ===================================================
+    ' CONTROLLER SISI TENGAH (PRODUK & KOMODITAS)
+    ' ===================================================
+    class KategoriProdukController {
+        + create()
+        + destroy()
+        + edit()
+        + index()
+        + store()
+        + update()
+    }
+
+    class ProdukController {
+        + create()
+        + destroy()
+        + edit()
+        + index()
+        + store()
+        + update()
+    }
+
+    ' ===================================================
+    ' CONTROLLER SISI BAWAH (PELAPORAN & VERIFIKASI)
+    ' ===================================================
+    class PelaporanController {
+        + create()
+        + downloadLaporan()
+        + index()
+        + riwayat()
+        + show()
+        + store()
+        + update()
+    }
+
+    class PelaporanLembagaController {
+        + index()
+        + riwayat()
+        + store()
+    }
+
+    class VerifikasiController {
+        + index()
+        + verifikasi()
+    }
+
+    class ValidasiController {
+        + index()
+        + validasi()
+    }
+
+    ' ===================================================
+    ' CONTROLLER SISI KANAN (DASHBOARD & MONITORING)
+    ' ===================================================
+    class SeksiDashboardController {
+        + downloadLaporan()
+        + index()
+        + riwayat()
+    }
+
+    class LembagaDashboardController {
+        + index()
+    }
+
+    class KphlDashboardController {
+        + downloadLaporan()
+        + index()
+        + riwayat()
+    }
+
+    class PenyuluhDashboardController {
+        + index()
+        + monitorPenyuluh()
+    }
+
+    class KelompokDashboardController {
+        + index()
+    }
+
+    class TargetKphlController {
+        + index()
+        + update()
+    }
+
+    ' ===================================================
+    ' RELASI GENERALISASI / INHERITANCE (PANAH KE CONTROLLER)
+    ' ===================================================
+    Controller <|-- AuthController
+    Controller <|-- SeksiController
+    Controller <|-- KphlController
+    Controller <|-- PenyuluhController
+    Controller <|-- LembagaController
+    Controller <|-- KelompokUsahaController
+    Controller <|-- JadwalSeksiController
+
+    Controller <|-- KategoriProdukController
+    Controller <|-- ProdukController
+
+    Controller <|-- PelaporanController
+    Controller <|-- PelaporanLembagaController
+    Controller <|-- VerifikasiController
+    Controller <|-- ValidasiController
+
+    Controller <|-- SeksiDashboardController
+    Controller <|-- LembagaDashboardController
+    Controller <|-- KphlDashboardController
+    Controller <|-- PenyuluhDashboardController
+    Controller <|-- KelompokDashboardController
+    Controller <|-- TargetKphlController
+
+    ' ===================================================
+    ' MODEL / ENTITAS DATA (POSISI BAWAH)
+    ' ===================================================
+    class User {
+        - user_id
+        - nama
+        - email
+        - password
+        - role_id
+    }
+
+    class Penyuluh {
+        - nip_penyuluh
+        - kode_penyuluh
+        - jabatan
+    }
+
+    class Lembaga {
+        - lembaga_id
+        - nama_lembaga
+        - kode_lembaga
+    }
+
+    class KelompokUsaha {
+        - kelompok_id
+        - nama_usaha
+        - jenis_kelompok_binaan
+        - alamat_lengkap
+    }
+
+    class KategoriProduk {
+        - kategori_id
+        - nama_kategori
+    }
+
+    class Produk {
+        - produk_id
+        - kategori_id
+        - nama_produk
+        - jenis_pelaporan
+    }
+
+    class JadwalPelaporan {
+        - jadwal_id
+        - subjek
+        - tanggal_mulai
+        - tanggal_selesai
+    }
+
+    class Laporan {
+        - laporan_id
+        - kelompok_id
+        - jadwal_id
+        - status_verifikasi_penyuluh
+        - status_validasi_seksi
+    }
+
+    ' ===================================================
+    ' RELASI DEPENDENCY (KONTROLER MENGAKSES MODEL)
+    ' ===================================================
+    AuthController ..> User
+    SeksiController ..> User
+    KphlController ..> User
+
+    PenyuluhController ..> Penyuluh
+    LembagaController ..> Lembaga
+    KelompokUsahaController ..> KelompokUsaha
+
+    KategoriProdukController ..> KategoriProduk
+    ProdukController ..> Produk
+
+    JadwalSeksiController ..> JadwalPelaporan
+
+    PelaporanController ..> Laporan
+    PelaporanLembagaController ..> Laporan
+    VerifikasiController ..> Laporan
+    ValidasiController ..> Laporan
+
+    SeksiDashboardController ..> Laporan
+    LembagaDashboardController ..> Laporan
+    KphlDashboardController ..> Laporan
+    PenyuluhDashboardController ..> Laporan
+    KelompokDashboardController ..> Laporan
+    TargetKphlController ..> Laporan
+}
+
+@enduml

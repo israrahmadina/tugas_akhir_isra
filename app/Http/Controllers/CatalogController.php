@@ -46,6 +46,11 @@ class CatalogController extends Controller
         // Total distinct products
         $totalProduk = Produk::count();
         
+        // Total verified reports count
+        $totalLaporan = Laporan::where('status_verifikasi_penyuluh', 'diverifikasi')
+            ->where('status_validasi_seksi', 'divalidasi')
+            ->count();
+        
         // Product names for filter dropdown
         $produkNames = Produk::pluck('nama_produk');
 
@@ -180,6 +185,7 @@ class CatalogController extends Controller
             'totalProduksi',
             'totalKategori',
             'totalProduk',
+            'totalLaporan',
             'produkNames',
             'allValidReports',
             'registeredProducts',

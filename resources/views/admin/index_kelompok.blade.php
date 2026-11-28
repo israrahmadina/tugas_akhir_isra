@@ -42,9 +42,9 @@
 
 <!-- Search & Filter Card -->
 <div class="bg-white rounded-3xl p-6 mb-8 border border-gray-100 shadow-sm transition-all duration-500 hover:shadow-md">
-    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <!-- Search Input -->
-        <div class="md:col-span-2 relative">
+        <div class="sm:col-span-2 md:col-span-3 lg:col-span-2 relative">
             <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -53,11 +53,24 @@
             <input type="text" id="tableSearch" oninput="filterTable()" placeholder="Cari kelompok, ketua, email, contact person, alamat, legalitas..." class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-[#4F6F52] outline-none text-xs text-gray-700 font-semibold shadow-sm transition-all duration-300">
         </div>
         
+        <!-- Filter Jenis Kelompok -->
+        <div>
+            <select id="filterJenisKelompok" onchange="filterTable()" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-[#4F6F52] outline-none text-xs text-gray-600 font-bold cursor-pointer shadow-sm transition-all duration-300">
+                <option value="">Semua Jenis Kelompok</option>
+                @php
+                    $registeredJenis = $users->pluck('kelompokUsaha.jenis_kelompok_binaan')->filter()->unique()->values();
+                @endphp
+                @foreach($registeredJenis as $jenis)
+                    <option value="{{ $jenis }}">{{ $jenis }}</option>
+                @endforeach
+            </select>
+        </div>
+
         <!-- Filter Lembaga -->
         <div>
             <select id="filterLembaga" onchange="filterTable()" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-[#4F6F52] outline-none text-xs text-gray-600 font-bold cursor-pointer shadow-sm transition-all duration-300">
                 <option value="">Semua Lembaga</option>
-                @foreach($lembagas as $lembaga)
+                @foreach($filterLembagas as $lembaga)
                     <option value="{{ $lembaga->lembaga_id }}">{{ $lembaga->nama_lembaga }}</option>
                 @endforeach
             </select>
@@ -67,7 +80,7 @@
         <div>
             <select id="filterPenyuluh" onchange="filterTable()" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-[#4F6F52] outline-none text-xs text-gray-600 font-bold cursor-pointer shadow-sm transition-all duration-300">
                 <option value="">Semua Penyuluh</option>
-                @foreach($penyuluhs as $penyuluh)
+                @foreach($filterPenyuluhs as $penyuluh)
                     <option value="{{ $penyuluh->kode_penyuluh }}">{{ $penyuluh->user->nama ?? 'Penyuluh' }}</option>
                 @endforeach
             </select>
@@ -77,7 +90,7 @@
         <div>
             <select id="filterProduk" onchange="filterTable()" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-[#4F6F52] outline-none text-xs text-gray-600 font-bold cursor-pointer shadow-sm transition-all duration-300">
                 <option value="">Semua Produk</option>
-                @foreach($subProduks as $subProd)
+                @foreach($filterSubProduks as $subProd)
                     @php
                         $prodLabel = $subProd->produk->nama_produk ?? '';
                         $subLabel  = $subProd->nama_sub_produk ?? '';
@@ -89,7 +102,7 @@
                         </option>
                     @endif
                 @endforeach
-                @foreach($produks as $prod)
+                @foreach($filterProduks as $prod)
                     <option value="prod_{{ $prod->produk_id }}">
                         {{ $prod->nama_produk }} (Semua Sub)
                     </option>
@@ -216,6 +229,7 @@
                     }
                 @endphp
                 <tr class="hover:bg-gray-50/80 transition-all duration-300 group table-row-data"
+                    data-jenis-kelompok="{{ $user->kelompokUsaha->jenis_kelompok_binaan ?? '' }}"
                     data-lembaga-id="{{ $user->kelompokUsaha->lembaga_id ?? '' }}"
                     data-penyuluh-id="{{ $user->kelompokUsaha->penyuluh->kode_penyuluh ?? '' }}"
                     data-produk-ids="{{ json_encode(array_values(array_unique($prodFilterValues))) }}"
@@ -247,11 +261,9 @@
                         {{ $user->contact_person ?? '-' }}
                     </td>
                     <td class="py-3 px-4 border border-gray-200/60">
-                        <div class="flex flex-col gap-1">
+                        <div class="flex flex-col gap-0.5 text-xs text-gray-700 font-medium">
                             @foreach($user->kelompokUsaha->daftar_produk as $prodName)
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#4F6F52]/10 text-[#1A3636] max-w-max">
-                                    {{ $prodName }}
-                                </span>
+                                <span>{{ $prodName }}</span>
                             @endforeach
                         </div>
                     </td>
@@ -273,13 +285,17 @@
                         {{ $user->kelompokUsaha->lembaga->nama_lembaga ?? '-' }}
                     </td>
                     <td class="py-3 px-4 border border-gray-200/60">
-                        <div class="flex justify-center gap-3">
+                        <div class="flex justify-center gap-2">
                             <button onclick="openDetailModal({{ json_encode($user) }}, {{ json_encode($user->kelompokUsaha) }})"
                                class="w-9 h-9 flex items-center justify-center text-gray-500 bg-gray-50 hover:bg-gray-500 hover:text-white rounded-xl transition-all duration-300 shadow-sm" title="Lihat Detail">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/>
                                     <circle cx="12" cy="12" r="3"/>
                                 </svg>
+                            </button>
+                            <button onclick="openEditModal({{ json_encode($user) }}, {{ json_encode($user->kelompokUsaha) }})"
+                               class="w-9 h-9 flex items-center justify-center text-amber-600 bg-amber-50 hover:bg-amber-500 hover:text-white rounded-xl transition-all duration-300 shadow-sm border border-amber-200/60" title="Edit Data">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                             </button>
                             <button onclick="openDeleteModal('{{ $user->user_id }}', '{{ $user->kelompokUsaha->nama_usaha ?? $user->nama }}')"
                                class="w-9 h-9 flex items-center justify-center text-red-600 bg-red-50 hover:bg-red-600 hover:text-white rounded-xl transition-all duration-300 shadow-sm" title="Hapus Data">
@@ -479,7 +495,7 @@
                     <div>
                         <label class="block text-[10px] font-bold text-gray-400 uppercase mb-0.5">Password Baru (Opsional)</label>
                         <div class="relative">
-                            <input type="password" id="edit_password" name="password" placeholder="Kosongkan jika tidak diubah" class="w-full pl-3 pr-10 py-1.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-xs">
+                            <input type="password" id="edit_password" name="password" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah" class="w-full pl-3 pr-10 py-1.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-xs">
                             <button type="button" onclick="togglePasswordVisibility('edit_password', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-blue-600 focus:outline-none">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -494,7 +510,7 @@
                     <div>
                         <label class="block text-[10px] font-bold text-gray-400 uppercase mb-0.5">Konfirmasi Password Baru</label>
                         <div class="relative">
-                            <input type="password" id="edit_password_confirmation" name="password_confirmation" placeholder="Kosongkan jika tidak diubah" class="w-full pl-3 pr-10 py-1.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-xs">
+                            <input type="password" id="edit_password_confirmation" name="password_confirmation" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah" class="w-full pl-3 pr-10 py-1.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-xs">
                             <button type="button" onclick="togglePasswordVisibility('edit_password_confirmation', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-blue-600 focus:outline-none">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -541,11 +557,11 @@
                             <label class="block text-[10px] font-bold text-gray-400 uppercase mb-0.5">Skema</label>
                             <select name="skema" id="edit_skema" class="w-full px-3 py-1.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-xs">
                                 <option value="">-- Pilih Skema --</option>
-                                <option value="HN (Hutan Nagari)">HN (Hutan Nagari)</option>
-                                <option value="HKm (Hutan Kemasyarakatan)">HKm (Hutan Kemasyarakatan)</option>
-                                <option value="HTR (Hutan Tanaman Rakyat)">HTR (Hutan Tanaman Rakyat)</option>
-                                <option value="HA (Hutan Adat)">HA (Hutan Adat)</option>
-                                <option value="KK (Kemitraan Kehutanan)">KK (Kemitraan Kehutanan)</option>
+                                <option value="HD/HN">HD/HN (Hutan Desa / Hutan Nagari)</option>
+                                <option value="HKm">HKm (Hutan Kemasyarakatan)</option>
+                                <option value="HTR">HTR (Hutan Tanaman Rakyat)</option>
+                                <option value="HA">HA (Hutan Adat)</option>
+                                <option value="KK">KK (Kemitraan Kehutanan)</option>
                             </select>
                         </div>
                         <div>
@@ -578,7 +594,7 @@
                     <div class="space-y-1">
                         <div class="flex justify-between items-center mb-1">
                             <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">Produk yang Dikelola</label>
-                            <button type="button" onclick="addProductRow('edit')" class="text-[9px] bg-blue-50/20 hover:bg-blue-100/20 text-blue-600 border border-blue-200/50 font-black px-2 py-0.5 rounded transition-all">+ Tambah</button>
+                            <button type="button" id="btn_edit_add_product" onclick="addProductRow('edit')" class="text-[9px] bg-blue-50/20 hover:bg-blue-100/20 text-blue-600 border border-blue-200/50 font-black px-2 py-0.5 rounded transition-all">+ Tambah</button>
                         </div>
                         <div id="edit_products_container" class="space-y-2 max-h-48 overflow-y-auto pr-1">
                             <!-- Injected dynamically -->
@@ -626,7 +642,7 @@
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Deskripsi Kelompok</label>
-                            <textarea name="deskripsi" id="edit_deskripsi" class="w-full px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-xs h-[75px] resize-none" placeholder="Deskripsi kelompok usaha..."></textarea>
+                            <textarea name="deskripsi" id="edit_deskripsi" class="w-full px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-xs h-[75px] resize-none" placeholder="Deskripsi kelompok binaan..."></textarea>
                         </div>
                     </div>
                 </div>
@@ -795,6 +811,21 @@
     });
 
     function toggleFields(value, kthContainer, kpsContainer, penyuluhInput, lembagaInput, skemaSelect) {
+        const btnAddProduct = document.getElementById('btn_edit_add_product');
+        const isKPS = value.includes('KPS');
+
+        if (btnAddProduct) {
+            btnAddProduct.classList.toggle('hidden', isKPS);
+            if (isKPS) {
+                const container = document.getElementById('edit_products_container');
+                if (container) {
+                    while (container.children.length > 1) {
+                        container.removeChild(container.lastElementChild);
+                    }
+                }
+            }
+        }
+
         if (value.includes('KTH')) {
             kthContainer.classList.remove('hidden');
             kpsContainer.classList.add('hidden');
@@ -1081,6 +1112,8 @@
         document.getElementById('edit_nama').value = user.nama;
         document.getElementById('edit_email').value = user.email;
         document.getElementById('edit_contact_person').value = user.contact_person ?? '';
+        document.getElementById('edit_password').value = '';
+        document.getElementById('edit_password_confirmation').value = '';
         
         // Reset file input dan hapus_foto state
         editFotoInput.value = '';
@@ -1346,6 +1379,7 @@
 
     function filterTable() {
         const searchQuery = document.getElementById('tableSearch').value.toLowerCase().trim();
+        const selectedJenis = document.getElementById('filterJenisKelompok').value;
         const selectedLembaga = document.getElementById('filterLembaga').value;
         const selectedPenyuluh = document.getElementById('filterPenyuluh').value;
         const selectedProduk = document.getElementById('filterProduk').value;
@@ -1355,6 +1389,7 @@
         
         rows.forEach(row => {
             const searchText = row.getAttribute('data-search-text') || '';
+            const jenisKelompok = row.getAttribute('data-jenis-kelompok') || '';
             const lembagaId = row.getAttribute('data-lembaga-id') || '';
             const penyuluhId = row.getAttribute('data-penyuluh-id') || '';
             const produkIdsStr = row.getAttribute('data-produk-ids') || '[]';
@@ -1364,11 +1399,12 @@
             } catch(e) {}
             
             const matchesSearch = !searchQuery || searchText.includes(searchQuery);
+            const matchesJenis = !selectedJenis || jenisKelompok === selectedJenis;
             const matchesLembaga = !selectedLembaga || lembagaId === selectedLembaga;
             const matchesPenyuluh = !selectedPenyuluh || penyuluhId === selectedPenyuluh;
             const matchesProduk = !selectedProduk || produkIds.includes(selectedProduk);
             
-            if (matchesSearch && matchesLembaga && matchesPenyuluh && matchesProduk) {
+            if (matchesSearch && matchesJenis && matchesLembaga && matchesPenyuluh && matchesProduk) {
                 row.classList.remove('hidden');
                 matchCount++;
             } else {
@@ -1489,6 +1525,7 @@
 
     function resetFilters() {
         document.getElementById('tableSearch').value = '';
+        document.getElementById('filterJenisKelompok').value = '';
         document.getElementById('filterLembaga').value = '';
         document.getElementById('filterPenyuluh').value = '';
         document.getElementById('filterProduk').value = '';

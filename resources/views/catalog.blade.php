@@ -169,7 +169,7 @@
             <nav class="hidden lg:flex items-center gap-8">
                 <a href="#beranda" class="text-sm font-bold text-slate-500 hover:text-forest-800 transition-colors py-1 border-b-2 border-transparent hover:border-forest-500">Beranda</a>
                 <a href="#katalog" class="text-sm font-bold text-slate-500 hover:text-forest-800 transition-colors py-1 border-b-2 border-transparent hover:border-forest-500">Katalog Produk</a>
-                <a href="#produksi" class="text-sm font-bold text-slate-500 hover:text-forest-800 transition-colors py-1 border-b-2 border-transparent hover:border-forest-500">Produksi Kelompok Binaan</a>
+                <a href="#produksi" class="text-sm font-bold text-slate-500 hover:text-forest-800 transition-colors py-1 border-b-2 border-transparent hover:border-forest-500">Produksi Produk</a>
                 <a href="#tentang" class="text-sm font-bold text-slate-500 hover:text-forest-800 transition-colors py-1 border-b-2 border-transparent hover:border-forest-500">Tentang Kami</a>
             </nav>
 
@@ -277,29 +277,29 @@
                     </p>
                 </div>
 
-                <!-- Right: Stats Cards -->
-                <div class="flex flex-col gap-5 lg:pl-8 fade-in-up" style="animation-delay: 0.2s;">
-                    <!-- Stat Card 1: Total Kelompok Usaha -->
-                    <div class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-[2rem] p-6 flex items-center gap-5 shadow-lg shadow-black/10 hover:bg-white/15 transition-all">
-                        <div class="w-16 h-16 bg-emerald-500/20 rounded-2xl flex items-center justify-center shrink-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <!-- Right: Stats Cards (2 cards grid / stack) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 lg:pl-8 fade-in-up" style="animation-delay: 0.2s;">
+                    <!-- Stat Card 1: Total Kelompok Binaan -->
+                    <div class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-[2rem] p-5 flex items-center gap-4 shadow-lg shadow-black/10 hover:bg-white/15 transition-all">
+                        <div class="w-14 h-14 bg-emerald-500/20 rounded-2xl flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                         </div>
                         <div>
-                            <span class="text-xs font-black uppercase tracking-widest text-slate-300/80 block">Total Kelompok Usaha</span>
-                            <span class="font-outfit font-extrabold text-4xl text-white block mt-1">{{ $totalKelompok }}</span>
-                            <span class="text-sm font-bold text-slate-350 mt-1 block">Kelompok binaan terdaftar</span>
+                            <span class="text-[10px] font-black uppercase tracking-widest text-slate-300/80 block">Total Kelompok Binaan</span>
+                            <span class="font-outfit font-extrabold text-3xl text-white block mt-0.5">{{ $totalKelompok }}</span>
+                            <span class="text-xs font-bold text-slate-350 mt-0.5 block">Kelompok binaan terdaftar</span>
                         </div>
                     </div>
 
                     <!-- Stat Card 2: Total Produk -->
-                    <div class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-[2rem] p-6 flex items-center gap-5 shadow-lg shadow-black/10 hover:bg-white/15 transition-all">
-                        <div class="w-16 h-16 bg-amber-500/20 rounded-2xl flex items-center justify-center shrink-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                    <div class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-[2rem] p-5 flex items-center gap-4 shadow-lg shadow-black/10 hover:bg-white/15 transition-all">
+                        <div class="w-14 h-14 bg-amber-500/20 rounded-2xl flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
                         </div>
                         <div>
-                            <span class="text-xs font-black uppercase tracking-widest text-slate-300/80 block">Total Produk</span>
-                            <span class="font-outfit font-extrabold text-4xl text-white block mt-1">{{ $totalProduk }}</span>
-                            <span class="text-sm font-bold text-slate-350 mt-1 block">Jenis produk kehutanan</span>
+                            <span class="text-[10px] font-black uppercase tracking-widest text-slate-300/80 block">Produk</span>
+                            <span class="font-outfit font-extrabold text-3xl text-white block mt-0.5">{{ $totalProduk }}</span>
+                            <span class="text-xs font-bold text-slate-350 mt-0.5 block">Jenis produk kehutanan</span>
                         </div>
                     </div>
                 </div>
@@ -316,7 +316,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <!-- Search Box -->
                 <div class="relative">
-                    <input type="text" id="searchInput" oninput="filterCatalog()" placeholder="Cari kelompok usaha, nama produk..." class="w-full pl-12 pr-4 py-4 bg-white border border-slate-300 rounded-2xl focus:outline-none focus:ring-4 focus:ring-forest-500/15 focus:border-forest-500 transition-all font-semibold text-base shadow-sm">
+                    <input type="text" id="searchInput" oninput="filterCatalog()" placeholder="Cari kelompok binaan, nama produk..." class="w-full pl-12 pr-4 py-4 bg-white border border-slate-300 rounded-2xl focus:outline-none focus:ring-4 focus:ring-forest-500/15 focus:border-forest-500 transition-all font-semibold text-base shadow-sm">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </div>
 
@@ -482,7 +482,7 @@
                                     ];
                                 })
                             ]) }})" class="px-4 py-2 bg-white hover:bg-gradient-to-r hover:from-forest-800 hover:to-forest-600 hover:text-white border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-forest-800/10">
-                                Detail KUPS
+                                Detail Kelompok 
                             </button>
                         </div>
                     </div>
@@ -494,14 +494,14 @@
                     <div class="w-20 h-20 bg-slate-50 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100/50">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 12h-15m0 0l3-3m-3 3l3 3m12-3h-12" /></svg>
                     </div>
-                    <h3 class="text-lg font-bold text-slate-800">Tidak ada Kelompok Usaha</h3>
-                    <p class="text-sm text-slate-500 max-w-sm mx-auto mt-1">Belum ada kelompok usaha binaan kehutanan yang ditambahkan ke dalam database.</p>
+                    <h3 class="text-lg font-bold text-slate-800">Tidak ada Kelompok Binaan</h3>
+                    <p class="text-sm text-slate-500 max-w-sm mx-auto mt-1">Belum ada kelompok binaan kehutanan yang ditambahkan ke dalam database.</p>
                 </div>
             @endforelse
     </main>
 
     <!-- PRODUKSI KELOMPOK BINAAN SECTION -->
-    <section id="produksi" class="max-w-7xl mx-auto px-4 md:px-8 w-full py-6 mt-4 scroll-mt-20">
+    <section id="produksi" class="max-w-[1450px] mx-auto px-4 md:px-8 w-full py-6 mt-4 scroll-mt-20">
         <!-- Main Section Container with Rich Forest Gradient Background -->
         <div class="relative bg-gradient-to-b from-forest-50/90 via-emerald-50/50 to-teal-50/80 rounded-[2.5rem] p-5 sm:p-8 border border-forest-100 shadow-xl overflow-hidden">
             
@@ -561,10 +561,6 @@
                                 <span class="w-3 h-3 rounded bg-[#1A3636] inline-block shadow-sm"></span>
                                 <span class="text-slate-800 text-[11px]">Total Produksi Tervalidasi</span>
                             </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-3 h-3 rounded bg-[#D9E2EC] border border-slate-300 inline-block shadow-sm"></span>
-                                <span class="text-slate-800 text-[11px]">% Produksi Terrealisasi</span>
-                            </div>
                         </div>
                         <span class="text-[10px] text-slate-500 font-semibold italic">
                             (Untuk produk tanpa target, hanya total produksi ditampilkan)
@@ -572,7 +568,7 @@
                     </div>
                     
                     <!-- Chart canvas container -->
-                    <div class="relative bg-white p-2 rounded-xl flex-1 h-[260px] min-h-[260px] border border-slate-100">
+                    <div class="relative bg-white p-4 rounded-2xl flex-1 h-[450px] min-h-[450px] border border-slate-100 shadow-inner">
                         <canvas id="publicVerticalChart"></canvas>
                     </div>
                 </div>
@@ -582,40 +578,70 @@
                     <!-- Top Gradient Stripe -->
                     <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-teal-700 via-forest-500 to-emerald-400"></div>
 
-                    <!-- Header -->
-                    <div class="pt-1">
-                        <div class="flex items-center justify-between mb-1.5">
-                            <span class="text-[9px] font-black tracking-widest text-forest-750 uppercase">
-                                DETAIL KOMODITAS
-                            </span>
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-gradient-to-r from-forest-800 to-forest-750 text-white rounded-full text-[10px] font-extrabold shadow-sm border border-white/20">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/>
-                                </svg>
+                    <div>
+                        <!-- Header -->
+                        <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3 pt-1">
+                            <div>
+                                <span class="text-[10px] font-black uppercase tracking-widest text-[#4F6F52]">DETAIL PRODUKSI PRODUK</span>
+                                <h3 id="sidePanelTitle" class="font-outfit font-extrabold text-lg text-slate-800 tracking-tight mt-0.5">
+                                    Detail Produksi Produk
+                                </h3>
+                            </div>
+                            <span id="sideRincianTotalBadge" class="text-xs font-black text-white bg-[#4F6F52] px-2.5 py-1 rounded-xl shadow-sm">
                                 Klik Grafik
                             </span>
                         </div>
-                        <h3 id="sidePanelTitle" class="font-outfit font-extrabold text-lg text-slate-800 tracking-tight">
-                            Rincian Produksi
-                        </h3>
-                    </div>
 
-                    <!-- Content Body Container (Dynamic JS content insertion) -->
-                    <div id="sidePanelBody" class="flex-1 my-4 flex flex-col justify-center">
-                        <!-- Default state (No product clicked yet) -->
-                        <div class="py-6 text-center flex flex-col items-center justify-center">
-                            <div class="w-14 h-14 bg-gradient-to-br from-emerald-100 via-forest-50 to-teal-100 text-forest-800 rounded-2xl flex items-center justify-center mb-3 border border-forest-200/60 shadow-sm">
+                        <!-- Empty State / Default Info -->
+                        <div id="sidePanelEmpty" class="flex flex-col items-center justify-center py-16 text-center gap-3">
+                            <div class="w-14 h-14 bg-gradient-to-br from-emerald-100 via-forest-50 to-teal-100 text-forest-800 rounded-2xl flex items-center justify-center mb-1 border border-forest-200/60 shadow-sm">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-forest-750" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
                                 </svg>
                             </div>
-                            <h4 class="font-outfit font-extrabold text-slate-800 text-sm">Pilih Komoditas pada Grafik</h4>
-                            <p class="text-xs text-slate-500 font-medium max-w-xs mt-1 leading-relaxed">
-                                Klik salah satu batang diagram komoditas di samping untuk melihat rincian per kelompok binaan.
-                            </p>
+                            <div>
+                                <h4 class="font-outfit font-extrabold text-slate-800 text-sm">Pilih Komoditas pada Grafik</h4>
+                                <p class="text-xs text-slate-500 font-medium max-w-[220px] mt-1 leading-relaxed">
+                                    Klik salah satu batang diagram komoditas di samping untuk melihat rincian per kelompok binaan.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Content Body (Hidden by default until clicked) -->
+                        <div id="sidePanelContent" class="hidden space-y-4">
+                            <!-- Total Card -->
+                            <div class="bg-emerald-50/80 border border-emerald-200/70 rounded-2xl p-4 flex items-center justify-between relative shadow-sm">
+                                <div>
+                                    <p id="sideRincianTotalLabel" class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider">TOTAL AKUMULASI PRODUKSI</p>
+                                    <h4 id="sideRincianTotalText" class="text-2xl font-black text-[#1A3636] mt-0.5">0</h4>
+                                    <div id="sideRincianStupInfo" class="hidden mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-100/90 border border-emerald-300/80 px-3 py-1.5 rounded-full w-fit">
+                                        <span>🐝 Total Stup Terdaftar: <span id="sideRincianStupVal" class="font-black">0 Stup</span></span>
+                                    </div>
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-[#4F6F52] text-white flex items-center justify-center shrink-0 shadow-sm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                                </div>
+                            </div>
+
+                            <!-- List Kelompok Table Grid -->
+                            <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm max-h-96 overflow-x-auto overflow-y-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead id="sideRincianThead" class="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase text-slate-600 tracking-wider">
+                                        <!-- Dynamic Headers -->
+                                    </thead>
+                                    <tbody id="sideRincianBody" class="divide-y divide-slate-200 font-medium text-slate-700">
+                                        <!-- Dynamic JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Back / Reset button -->
+                            <button onclick="resetProductDetailSidePanel()" class="w-full mt-2 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 border border-slate-200/70">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                                Lihat Semua Komoditas
+                            </button>
                         </div>
                     </div>
-
                 </div>
 
             </div>
@@ -632,13 +658,13 @@
                         🌲 Tentang Program
                     </span>
                     <h2 class="font-serif-elegant font-bold text-3xl md:text-4xl tracking-wide mb-6">
-                        Pemberdayaan KPS &amp;<br>Kelompok Tani Kehutanan
+                        Kelompok Perhutanan Sosial (KPS) dan Kelompok Tani Hutan (KTH)
                     </h2>
                     <p class="text-emerald-50/90 leading-relaxed font-medium mb-6">
-                        Kelompok  Perhutanan Sosial (KPS) dan Kelompok Tani Hutan (KTH) merupakan pilar utama dalam menjaga kelestarian hutan sekaligus meningkatkan kesejahteraan ekonomi masyarakat sekitar hutan lindung. Melalui pendampingan intensif dari Kesatuan Pengelolaan Hutan Lindung (KPHL), program ini memfasilitasi kelompok binaan dalam pemanfaatan Hasil Hutan Bukan Kayu (HHBK) secara berkelanjutan.
+                        Kelompok Perhutanan Sosial (KPS) dan Kelompok Tani Hutan (KTH) merupakan kelompok binaan yang melakukan pemanfaatan sumber daya hutan sesuai dengan jenis kegiatan dan komoditas yang dikelola. Dalam pelaksanaannya, kelompok binaan mendapatkan pendampingan dari Kesatuan Pengelolaan Hutan Lindung (KPHL) dalam pengelolaan kegiatan dan pelaporan hasil produksi.
                     </p>
                     <p class="text-emerald-50/90 leading-relaxed font-medium">
-                        Katalog KUPS ini berfungsi sebagai platform transparansi publik untuk memantau hasil produksi riil secara langsung. Selain itu, katalog ini dirancang sebagai sarana promosi digital untuk mengenalkan komoditas unggulan kehutanan—seperti madu lebah alami, benang sutera berkualitas tinggi, kemiri, jengkol, dan produk agroforestri lainnya—kepada masyarakat umum guna memperluas akses pasar tanpa hambatan perantara.
+                        Katalog ini merupakan bagian dari sistem informasi pelaporan produksi yang menyajikan data kelompok binaan beserta jenis produk dan hasil produksi yang telah dilaporkan. Data yang ditampilkan dapat digunakan sebagai gambaran mengenai kegiatan produksi yang dilakukan oleh kelompok binaan dalam wilayah kerja UPTD KPHL Bukit Barisan Unit V.
                     </p>
                 </div>
                 
@@ -706,7 +732,7 @@
                     <!-- Left Corner absolute tags on image -->
                     <div class="absolute bottom-6 left-6 text-white">
                         <span id="m-kategori" class="text-[9px] font-black text-emerald-400 uppercase tracking-widest block mb-1">Kategori</span>
-                        <h4 id="m-usaha" class="font-outfit font-extrabold text-2xl tracking-tight leading-tight">Nama Kelompok Usaha</h4>
+                        <h4 id="m-usaha" class="font-outfit font-extrabold text-2xl tracking-tight leading-tight">Nama Kelompok Binaan</h4>
                     </div>
                 </div>
             </div>
@@ -729,7 +755,7 @@
                     <div>
                         <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Deskripsi Kelompok</span>
                         <p id="m-deskripsi" class="text-xs text-slate-600 leading-relaxed font-semibold italic bg-slate-50 border border-slate-100 p-4 rounded-2xl">
-                            Deskripsi kelompok usaha
+                            Deskripsi kelompok binaan
                         </p>
                     </div>
 
@@ -1158,15 +1184,19 @@
                         targetPct = Math.round((totalVal / totalTarget) * 1000) / 10;
                     }
 
-                    chartData.push(totalVal);
-                    rawMeta.push({
-                        produk: p,
-                        totalVal: totalVal,
-                        formattedVal: totalVal.toLocaleString('id-ID'),
-                        totalTarget: totalTarget,
-                        targetPct: targetPct,
-                        satuan: satuan
-                    });
+                    // Only display products that have validated production
+                    if (totalVal > 0) {
+                        chartLabels.push(labelStr);
+                        chartData.push(totalVal);
+                        rawMeta.push({
+                            produk: p,
+                            totalVal: totalVal,
+                            formattedVal: totalVal.toLocaleString('id-ID'),
+                            totalTarget: totalTarget,
+                            targetPct: targetPct,
+                            satuan: satuan
+                        });
+                    }
                 });
 
                 const datasets = [{
@@ -1177,7 +1207,7 @@
                     borderColor: '#1A3636',
                     borderWidth: 1,
                     borderRadius: 8,
-                    maxBarThickness: 50
+                    maxBarThickness: 65
                 }];
 
                 // Destroy old instance
@@ -1254,7 +1284,7 @@
                                 },
                                 title: {
                                     display: true,
-                                    text: 'JUMLAH PRODUKSI (ABSOLUTE)',
+                                    text: 'JUMLAH PRODUKSI',
                                     color: '#64748B',
                                     font: { size: 10, weight: '800', family: 'Plus Jakarta Sans' }
                                 }
@@ -1270,30 +1300,85 @@
             // Function to update the right side detail panel when a product bar is clicked
             window.showProductDetailSidePanel = function(meta) {
                 const titleEl = document.getElementById('sidePanelTitle');
-                const bodyEl = document.getElementById('sidePanelBody');
+                const totalBadgeEl = document.getElementById('sideRincianTotalBadge');
+                const emptyEl = document.getElementById('sidePanelEmpty');
+                const contentEl = document.getElementById('sidePanelContent');
+                const totalLabelEl = document.getElementById('sideRincianTotalLabel');
+                const totalTextEl = document.getElementById('sideRincianTotalText');
+                const stupInfoEl = document.getElementById('sideRincianStupInfo');
+                const stupValEl = document.getElementById('sideRincianStupVal');
+                const thead = document.getElementById('sideRincianThead');
+                const tbody = document.getElementById('sideRincianBody');
 
-                if (!meta || !titleEl || !bodyEl) return;
+                if (!meta || !titleEl || !emptyEl || !contentEl) return;
 
                 const prod = meta.produk;
-                titleEl.innerHTML = `Rincian Produksi: <span class="text-forest-750 font-serif-elegant">${prod.nama_produk}</span>`;
-
-                // Filter reports for this product
                 const prodReports = currentFilteredReports.filter(r => r.produk_id === prod.produk_id);
 
-                if (prodReports.length === 0) {
-                    bodyEl.innerHTML = `
-                        <div class="py-8 text-center flex flex-col items-center justify-center fade-in">
-                            <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mb-3">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
-                            </div>
-                            <h4 class="font-outfit font-bold text-slate-800 text-sm">Belum Ada Realisasi</h4>
-                            <p class="text-xs text-slate-400 font-medium mt-1">Belum ada laporan produksi terverifikasi untuk komoditas ini pada periode yang dipilih.</p>
-                            <button onclick="resetProductDetailSidePanel()" class="mt-4 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">
-                                ← Kembali
-                            </button>
-                        </div>`;
-                    return;
+                let satuan = meta.satuan || 'Satuan';
+                if (satuan.toLowerCase() === 'm3') {
+                    satuan = 'M³';
+                } else {
+                    satuan = satuan.toUpperCase();
                 }
+
+                let totalProd = meta.totalVal || 0;
+                let totalTarget = meta.totalTarget || 0;
+                let totalStup = 0;
+                let isStup = Boolean(prod.menggunakan_stup);
+                let isPengunjung = Boolean(prod.menggunakan_pengunjung);
+
+                if (isStup) {
+                    totalStup = prodReports.reduce((sum, r) => sum + (r.jumlah_stup ?? 0), 0);
+                }
+
+                // Show content state, hide empty state
+                emptyEl.classList.add('hidden');
+                contentEl.classList.remove('hidden');
+
+                titleEl.innerText = `Detail Produksi ${prod.nama_produk}`;
+
+                if (isStup && totalStup > 0) {
+                    totalBadgeEl.innerText = `${totalProd.toLocaleString('id-ID')} ${satuan} (${totalStup.toLocaleString('id-ID')} STUP)`;
+                } else {
+                    totalBadgeEl.innerText = `${totalProd.toLocaleString('id-ID')} ${satuan}`;
+                }
+
+                if (totalLabelEl) {
+                    totalLabelEl.innerText = `TOTAL AKUMULASI PRODUKSI ${prod.nama_produk.toUpperCase()}`;
+                }
+                if (totalTextEl) {
+                    totalTextEl.innerText = `${totalProd.toLocaleString('id-ID')} ${satuan}`;
+                }
+
+                if (isStup && totalStup > 0) {
+                    if (stupInfoEl) {
+                        stupInfoEl.classList.remove('hidden');
+                        if (stupValEl) stupValEl.innerText = `${totalStup.toLocaleString('id-ID')} Stup`;
+                    }
+                } else if (stupInfoEl) {
+                    stupInfoEl.classList.add('hidden');
+                }
+
+                const hasTarget = totalTarget > 0;
+
+                // Render Table Header
+                let headerHtml = '<tr><th class="py-3 px-3 border-r border-slate-200">NAMA KELOMPOK BINAAN</th>';
+                headerHtml += `<th class="py-3 px-3 text-center border-r border-slate-200 whitespace-nowrap">PRODUKSI (${satuan})</th>`;
+                if (hasTarget) {
+                    headerHtml += `<th class="py-3 px-3 text-center border-r border-slate-200 whitespace-nowrap">TARGET (${satuan})</th>`;
+                    headerHtml += '<th class="py-3 px-3 text-center border-r border-slate-200 whitespace-nowrap">% REALISASI</th>';
+                }
+                if (isStup) {
+                    headerHtml += '<th class="py-3 px-3 text-center border-r border-slate-200 whitespace-nowrap">JUMLAH STUP</th>';
+                }
+                if (isPengunjung) {
+                    headerHtml += '<th class="py-3 px-3 text-center border-r border-slate-200 whitespace-nowrap">PENGUNJUNG WNI</th>';
+                    headerHtml += '<th class="py-3 px-3 text-center border-r border-slate-200 whitespace-nowrap">PENGUNJUNG WNA</th>';
+                    headerHtml += '<th class="py-3 px-3 text-center whitespace-nowrap">TOTAL PENGUNJUNG</th>';
+                }
+                headerHtml += '</tr>';
+                if (thead) thead.innerHTML = headerHtml;
 
                 // Group reports by kelompok_id
                 const groupsMap = {};
@@ -1301,18 +1386,21 @@
                     const kid = r.kelompok_id;
                     if (!groupsMap[kid]) {
                         groupsMap[kid] = {
-                            kelompok_id: kid,
                             nama_usaha: r.nama_usaha,
-                            binaan: r.jenis_kelompok_binaan === 'KTH (Kelompok Tani Hutan)' ? 'KTH' : (r.jenis_kelompok_binaan || 'KTH'),
                             totalProd: 0,
                             targetVal: 0,
-                            satuan: meta.satuan
+                            stupVal: 0,
+                            wniVal: 0,
+                            wnaVal: 0
                         };
                     }
 
-                    if (prod.menggunakan_pengunjung) {
+                    if (isPengunjung) {
+                        groupsMap[kid].wniVal += (r.jumlah_wni ?? 0);
+                        groupsMap[kid].wnaVal += (r.jumlah_wna ?? 0);
                         groupsMap[kid].totalProd += (r.jumlah_wni ?? 0) + (r.jumlah_wna ?? 0);
-                    } else if (prod.menggunakan_stup) {
+                    } else if (isStup) {
+                        groupsMap[kid].stupVal += (r.jumlah_stup ?? 0);
                         groupsMap[kid].totalProd += (r.jumlah_stup ?? 0);
                     } else {
                         groupsMap[kid].totalProd += (r.jumlah_produksi ?? 0);
@@ -1322,91 +1410,63 @@
                 });
 
                 const groupList = Object.values(groupsMap).sort((a, b) => b.totalProd - a.totalProd);
-                const grandTotal = meta.totalVal > 0 ? meta.totalVal : 1;
+                const colSpanCount = 2 + (hasTarget ? 2 : 0) + (isStup ? 1 : 0) + (isPengunjung ? 3 : 0);
 
-                let htmlContent = `
-                    <div class="space-y-4 fade-in">
-                        <!-- Summary Header Box -->
-                        <div class="bg-gradient-to-r from-forest-800 via-forest-750 to-[#122525] text-white border border-forest-600/30 rounded-2xl p-4 flex items-center justify-between shadow-md">
-                            <div>
-                                <span class="text-[10px] font-bold text-emerald-200 uppercase tracking-wider block">Total Terkumpul (${meta.satuan})</span>
-                                <span class="font-outfit font-extrabold text-xl text-white block mt-0.5">${meta.formattedVal} ${meta.satuan}</span>
-                            </div>
-                            <span class="px-3 py-1 bg-white/15 text-white text-xs font-black rounded-xl border border-white/20 backdrop-blur-sm shadow-sm">
-                                ${groupList.length} Kelompok Binaan
-                            </span>
-                        </div>
+                if (tbody) {
+                    tbody.innerHTML = '';
+                    if (groupList.length === 0) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="${colSpanCount}" class="py-6 px-3 text-center text-xs text-slate-400 font-medium">
+                                    Belum ada kelompok yang melaporkan komoditas ini
+                                </td>
+                            </tr>
+                        `;
+                    } else {
+                        groupList.forEach(item => {
+                            const prodVal = item.totalProd;
+                            const targetVal = item.targetVal;
+                            const stupVal = item.stupVal;
+                            const wniVal = item.wniVal;
+                            const wnaVal = item.wnaVal;
+                            const totalPengunjung = wniVal + wnaVal;
+                            const pctVal = (targetVal > 0) ? (Math.round((prodVal / targetVal) * 1000) / 10) : 0;
 
-                        <!-- Kelompok Usaha List -->
-                        <div class="space-y-3 max-h-[300px] overflow-y-auto custom-scrollbar pr-1">
-                `;
+                            const tr = document.createElement('tr');
+                            tr.className = 'hover:bg-slate-50 transition-colors border-b border-slate-200 last:border-b-0 text-xs';
 
-                groupList.forEach(g => {
-                    const pctShare = Math.min(100, Math.round((g.totalProd / grandTotal) * 100));
-                    htmlContent += `
-                        <div class="bg-white hover:bg-forest-50/50 border border-slate-200/90 hover:border-forest-500/40 rounded-2xl p-3.5 transition-all shadow-sm">
-                            <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <div class="flex items-center gap-1.5 mb-1">
-                                        <span class="px-2 py-0.5 text-[9px] font-black bg-[#1A3636] text-white rounded-md uppercase tracking-wider">${g.binaan}</span>
-                                        <h4 class="font-outfit font-extrabold text-sm text-slate-800 leading-tight">${g.nama_usaha}</h4>
-                                    </div>
-                                    <p class="text-xs text-slate-500 font-semibold">
-                                        Hasil Produksi: <span class="font-black text-forest-800">${g.totalProd.toLocaleString('id-ID')} ${g.satuan}</span>
-                                    </p>
-                                </div>
-                                <button onclick="openDetailModalByKelompokId('${g.kelompok_id}')" class="px-3.5 py-1.5 bg-forest-50 hover:bg-forest-800 text-forest-800 hover:text-white border border-forest-200/80 text-[11px] font-bold rounded-xl transition-all shadow-sm shrink-0">
-                                    Detail KUPS
-                                </button>
-                            </div>
-                            
-                            <!-- Progress Bar Contribution -->
-                            <div class="mt-2.5 flex items-center gap-2">
-                                <div class="flex-1 bg-slate-100 h-2.5 rounded-full overflow-hidden border border-slate-200/50">
-                                    <div class="bg-gradient-to-r from-forest-600 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: ${pctShare}%"></div>
-                                </div>
-                                <span class="text-[10px] font-bold text-forest-800 shrink-0">${pctShare}%</span>
-                            </div>
-                        </div>
-                    `;
-                });
+                            let rowHtml = `<td class="py-3 px-3 font-semibold text-slate-800 border-r border-slate-200">${item.nama_usaha}</td>`;
+                            rowHtml += `<td class="py-3 px-3 text-center font-bold text-slate-900 border-r border-slate-200">${prodVal > 0 ? prodVal.toLocaleString('id-ID') : '-'}</td>`;
 
-                htmlContent += `
-                        </div>
-
-                        <!-- Reset / Back button -->
-                        <button onclick="resetProductDetailSidePanel()" class="w-full mt-2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 border border-slate-200/70">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                            Lihat Semua Komoditas
-                        </button>
-                    </div>
-                `;
-
-                bodyEl.innerHTML = htmlContent;
+                            if (hasTarget) {
+                                rowHtml += `<td class="py-3 px-3 text-center font-semibold text-slate-600 border-r border-slate-200">${targetVal > 0 ? targetVal.toLocaleString('id-ID') : '-'}</td>`;
+                                rowHtml += `<td class="py-3 px-3 text-center font-black text-blue-700 border-r border-slate-200">${targetVal > 0 ? pctVal + '%' : '-'}</td>`;
+                            }
+                            if (isStup) {
+                                rowHtml += `<td class="py-3 px-3 text-center font-bold text-emerald-700 border-r border-slate-200">${stupVal > 0 ? stupVal.toLocaleString('id-ID') : '-'}</td>`;
+                            }
+                            if (isPengunjung) {
+                                rowHtml += `<td class="py-3 px-3 text-center border-r border-slate-200">${wniVal > 0 ? wniVal.toLocaleString('id-ID') : '-'}</td>`;
+                                rowHtml += `<td class="py-3 px-3 text-center border-r border-slate-200">${wnaVal > 0 ? wnaVal.toLocaleString('id-ID') : '-'}</td>`;
+                                rowHtml += `<td class="py-3 px-3 text-center font-bold text-slate-900">${totalPengunjung > 0 ? totalPengunjung.toLocaleString('id-ID') : '-'}</td>`;
+                            }
+                            tr.innerHTML = rowHtml;
+                            tbody.appendChild(tr);
+                        });
+                    }
+                }
             };
 
             window.resetProductDetailSidePanel = function() {
                 const titleEl = document.getElementById('sidePanelTitle');
-                const bodyEl = document.getElementById('sidePanelBody');
+                const totalBadgeEl = document.getElementById('sideRincianTotalBadge');
+                const emptyEl = document.getElementById('sidePanelEmpty');
+                const contentEl = document.getElementById('sidePanelContent');
 
-                if (titleEl) {
-                    titleEl.innerText = 'Rincian Produksi';
-                }
-                if (bodyEl) {
-                    bodyEl.innerHTML = `
-                        <div class="py-12 text-center flex flex-col items-center justify-center fade-in">
-                            <div class="w-20 h-20 bg-gradient-to-br from-emerald-100 via-forest-50 to-teal-100 text-forest-800 rounded-3xl flex items-center justify-center mb-4 border border-forest-200/60 shadow-md shadow-forest-500/10">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-forest-750" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
-                                </svg>
-                            </div>
-                            <h4 class="font-outfit font-extrabold text-slate-800 text-base">Pilih Komoditas pada Grafik</h4>
-                            <p class="text-xs text-slate-500 font-medium max-w-xs mt-2 leading-relaxed">
-                                Klik salah satu batang diagram komoditas di samping untuk melihat rincian per kelompok binaan.
-                            </p>
-                        </div>
-                    `;
-                }
+                if (titleEl) titleEl.innerText = 'Detail Produksi Produk';
+                if (totalBadgeEl) totalBadgeEl.innerText = 'Klik Grafik';
+                if (emptyEl) emptyEl.classList.remove('hidden');
+                if (contentEl) contentEl.classList.add('hidden');
             };
 
             window.openDetailModalByKelompokId = function(kelompokId) {

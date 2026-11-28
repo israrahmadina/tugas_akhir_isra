@@ -1,0 +1,393 @@
+@startuml ClassDiagramLengkap
+
+' =======================================================
+' PENGATURAN TEMA & TAMPILAN SESUAI GAMBAR ACUAN
+' =======================================================
+skinparam handwritten false
+skinparam monochrome false
+skinparam shadowing false
+skinparam linetype ortho
+hide circle
+
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+
+' Warna kotak krem/peach lembut dengan garis tepi cokelat hangat
+skinparam class {
+    BackgroundColor #FFF9F3
+    BorderColor #C67D5A
+    BorderThickness 1.2
+    ArrowColor #657D98
+    ArrowThickness 1.1
+    FontColor #1E293B
+    AttributeFontColor #334155
+    AttributeFontSize 10
+    MethodFontSize 10
+    HeaderBackgroundColor #FCEFE2
+}
+
+frame "class Classdiagram (Sistem Lengkap)" {
+
+    ' ===================================================
+    ' BASE CONTROLLER
+    ' ===================================================
+    class Controller {
+    }
+
+    ' ===================================================
+    ' PAKET CONTROLLER: AUTENTIKASI & MASTER PENGGUNA
+    ' ===================================================
+    class AuthController {
+        + showLoginForm()
+        + login()
+        + register()
+        + editProfile()
+        + updateProfile()
+        + logout()
+    }
+
+    class SeksiController {
+        + index()
+        + store()
+        + update()
+        + destroy()
+    }
+
+    class KphlController {
+        + index()
+        + store()
+        + update()
+        + destroy()
+    }
+
+    class PenyuluhController {
+        + index()
+        + store()
+        + update()
+        + destroy()
+    }
+
+    class LembagaController {
+        + index()
+        + store()
+        + update()
+        + destroy()
+    }
+
+    ' ===================================================
+    ' PAKET CONTROLLER: KELOMPOK & PRODUK BINAAN
+    ' ===================================================
+    class KelompokUsahaController {
+        + index()
+        + create()
+        + store()
+        + update()
+        + destroy()
+    }
+
+    class KategoriProdukController {
+        + index()
+        + store()
+        + update()
+        + destroy()
+    }
+
+    class ProdukController {
+        + index()
+        + store()
+        + update()
+        + destroy()
+    }
+
+    class CatalogController {
+        + index()
+        + show()
+    }
+
+    ' ===================================================
+    ' PAKET CONTROLLER: JADWAL & PELAPORAN
+    ' ===================================================
+    class JadwalSeksiController {
+        + index()
+        + store()
+        + update()
+        + destroy()
+    }
+
+    class PelaporanController {
+        + index()
+        + store()
+        + update()
+        + riwayat()
+        + downloadLaporan()
+    }
+
+    class PelaporanLembagaController {
+        + index()
+        + store()
+        + riwayat()
+    }
+
+    class VerifikasiController {
+        + index()
+        + verify()
+    }
+
+    class ValidasiSeksiController {
+        + index()
+        + validateReport()
+    }
+
+    ' ===================================================
+    ' PAKET CONTROLLER: MONITORING & DASHBOARD ROLE
+    ' ===================================================
+    class SeksiDashboardController {
+        + index()
+        + riwayat()
+        + downloadLaporan()
+    }
+
+    class KphlDashboardController {
+        + index()
+        + riwayat()
+        + downloadLaporan()
+    }
+
+    class TargetKphlController {
+        + index()
+        + update()
+    }
+
+    class PenyuluhDashboardController {
+        + index()
+    }
+
+    class RiwayatController {
+        + index()
+    }
+
+    class LembagaDashboardController {
+        + index()
+    }
+
+    class KelompokDashboardController {
+        + index()
+    }
+
+    class NotifikasiController {
+        + index()
+        + markAsRead()
+    }
+
+    class WilayahController {
+        + getKabupaten()
+        + getKecamatan()
+        + getDesa()
+    }
+
+    ' ===================================================
+    ' RELASI GENERALISASI (SEMUA CONTROLLER EXTENDS CONTROLLER)
+    ' ===================================================
+    Controller <|-- AuthController
+    Controller <|-- SeksiController
+    Controller <|-- KphlController
+    Controller <|-- PenyuluhController
+    Controller <|-- LembagaController
+
+    Controller <|-- KelompokUsahaController
+    Controller <|-- KategoriProdukController
+    Controller <|-- ProdukController
+    Controller <|-- CatalogController
+
+    Controller <|-- JadwalSeksiController
+    Controller <|-- PelaporanController
+    Controller <|-- PelaporanLembagaController
+    Controller <|-- VerifikasiController
+    Controller <|-- ValidasiSeksiController
+
+    Controller <|-- SeksiDashboardController
+    Controller <|-- KphlDashboardController
+    Controller <|-- TargetKphlController
+    Controller <|-- PenyuluhDashboardController
+    Controller <|-- RiwayatController
+    Controller <|-- LembagaDashboardController
+    Controller <|-- KelompokDashboardController
+    Controller <|-- NotifikasiController
+    Controller <|-- WilayahController
+
+    ' ===================================================
+    ' MODEL / ENTITAS DATA SISTEM
+    ' ===================================================
+    class User {
+        - user_id: int
+        - role_id: int
+        - nama: string
+        - email: string
+        - password: string
+        - contact_person: string
+        - foto_profile: string
+        - token_registrasi: string
+    }
+
+    class Role {
+        - role_id: int
+        - nama_role: string
+    }
+
+    class Penyuluh {
+        - nip_penyuluh: string
+        - user_id: int
+        - kode_penyuluh: string
+        - jabatan: string
+    }
+
+    class Lembaga {
+        - lembaga_id: int
+        - user_id: int
+        - nip_penyuluh: string
+        - nama_lembaga: string
+        - kode_lembaga: string
+        - SK_penetapan: string
+    }
+
+    class KelompokUsaha {
+        - kelompok_id: int
+        - user_id: int
+        - nip_penyuluh: string
+        - lembaga_id: int
+        - nama_usaha: string
+        - legalitas_perizinan: string
+        - deskripsi: text
+        - alamat_lengkap: text
+        - jenis_kelompok_binaan: string
+        - skema: string
+        - tahun_berdiri: date
+    }
+
+    class JadwalPelaporan {
+        - jadwal_id: int
+        - user_id_seksi: int
+        - subjek: string
+        - is_semua: boolean
+        - tanggal_mulai: date
+        - tanggal_selesai: date
+    }
+
+    class Laporan {
+        - laporan_id: int
+        - jadwal_id: int
+        - kelompok_id: int
+        - sub_produk_id: int
+        - jumlah_produksi: float
+        - jumlah_stup_awal: int
+        - jumlah_stup: int
+        - jumlah_wna: int
+        - jumlah_wni: int
+        - status_verifikasi_penyuluh: string
+        - status_validasi_seksi: string
+        - target_laporan: string
+        - created_by: int
+    }
+
+    class DokumenPelaporan {
+        - dokumen_id: int
+        - laporan_id: int
+        - file_path: string
+        - keterangan: string
+    }
+
+    class RiwayatVerifikasi {
+        - riwayat_id: int
+        - user_id: int
+        - laporan_id: int
+        - status_verifikasi_penyuluh: string
+        - catatan_verifikasi_penyuluh: text
+        - status_validasi_seksi: string
+        - catatan_validasi_seksi: text
+        - tanggal: date
+    }
+
+    class KategoriProduk {
+        - kategori_id: int
+        - nama_kategori: string
+    }
+
+    class Produk {
+        - produk_id: int
+        - kategori_id: int
+        - nama_produk: string
+        - tipe_produk: string
+        - jenis_pelaporan: string
+        - indikator_pelaporan: string
+    }
+
+    class SubProduk {
+        - sub_produk_id: int
+        - produk_id: int
+        - nama_sub_produk: string
+        - satuan: string
+    }
+
+    class Notifikasi {
+        - notifikasi_id: int
+        - user_id: int
+        - judul: string
+        - pesan: text
+        - is_read: boolean
+    }
+
+    ' ===================================================
+    ' RELASI DEPENDENCY (CONTROLLER KE MODEL)
+    ' ===================================================
+    AuthController ..> User
+    SeksiController ..> User
+    KphlController ..> User
+    PenyuluhController ..> Penyuluh
+    LembagaController ..> Lembaga
+
+    KelompokUsahaController ..> KelompokUsaha
+    KategoriProdukController ..> KategoriProduk
+    ProdukController ..> Produk
+    CatalogController ..> Produk
+
+    JadwalSeksiController ..> JadwalPelaporan
+    PelaporanController ..> Laporan
+    PelaporanLembagaController ..> Laporan
+    VerifikasiController ..> Laporan
+    ValidasiSeksiController ..> Laporan
+
+    SeksiDashboardController ..> Laporan
+    KphlDashboardController ..> Laporan
+    TargetKphlController ..> Laporan
+    PenyuluhDashboardController ..> Laporan
+    RiwayatController ..> RiwayatVerifikasi
+    LembagaDashboardController ..> Laporan
+    KelompokDashboardController ..> Laporan
+
+    NotifikasiController ..> Notifikasi
+
+    ' ===================================================
+    ' RELASI ANTAR MODEL (DOMAIN DATA)
+    ' ===================================================
+    Role "1" -- "0..*" User : assigned >
+    User "1" -- "0..1" Penyuluh : has >
+    User "1" -- "0..1" Lembaga : has >
+    User "1" -- "0..1" KelompokUsaha : has >
+    User "1" -- "0..*" Notifikasi : receives >
+
+    Penyuluh "1" -- "0..*" KelompokUsaha : membina >
+    Lembaga "1" -- "0..*" KelompokUsaha : menaungi >
+
+    KategoriProduk "1" -- "0..*" Produk : contains >
+    Produk "1" -- "0..*" SubProduk : has >
+    SubProduk "1" -- "0..*" Laporan : reported in >
+
+    JadwalPelaporan "1" -- "0..*" Laporan : scheduled >
+    KelompokUsaha "1" -- "0..*" Laporan : submits >
+
+    Laporan "1" *-- "0..*" DokumenPelaporan : has >
+    Laporan "1" *-- "0..*" RiwayatVerifikasi : tracks >
+
+}
+
+@enduml

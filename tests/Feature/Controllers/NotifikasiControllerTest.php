@@ -23,6 +23,7 @@ class NotifikasiControllerTest extends TestCase
     public function test_guest_cannot_access_notifikasi()
     {
         $response = $this->get('/kelompok/notifikasi');
+        $response->assertStatus(302);
         $response->assertRedirect('/login');
     }
 

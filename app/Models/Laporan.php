@@ -62,11 +62,16 @@ class Laporan extends Model
 
     public function getIsTerlambatAttribute()
     {
-        if (!$this->jadwal || !$this->created_at) {
+        $jadwal = $this->relationLoaded('jadwal') 
+            ? $this->getRelation('jadwal') 
+            : ($this->jadwal_id ? $this->jadwal : null);
+
+        if (!$jadwal || !$this->created_at) {
             return false;
         }
-        $dueDate = \Carbon\Carbon::parse($this->jadwal->tanggal_selesai)->endOfDay();
-        return $this->created_at->gt($dueDate);
+        $dueDate = \Carbon\Carbon::parse($jadwal->tanggal_selesai)->endOfDay();
+        $createdAt = \Carbon\Carbon::parse($this->created_at);
+        return $createdAt->gt($dueDate);
     }
 
     public function getJumlahHariTerlambatAttribute()
@@ -74,8 +79,23 @@ class Laporan extends Model
         if (!$this->is_terlambat) {
             return 0;
         }
-        $dueDate = \Carbon\Carbon::parse($this->jadwal->tanggal_selesai)->endOfDay();
-        return $this->created_at->diffInDays($dueDate);
+        $jadwal = $this->relationLoaded('jadwal') 
+            ? $this->getRelation('jadwal') 
+            : ($this->jadwal_id ? $this->jadwal : null);
+
+        if (!$jadwal) {
+            return 0;
+        }
+
+        $dueDate = \Carbon\Carbon::parse($jadwal->tanggal_selesai)->endOfDay();
+        $createdAt = \Carbon\Carbon::parse($this->created_at);
+
+        $seconds = $dueDate->diffInSeconds($createdAt, false);
+        if ($seconds <= 0) {
+            return 0;
+        }
+
+        return (int) max(1, ceil($seconds / 86400));
     }
 
     public function getKeteranganKeterlambatanAttribute()
@@ -84,9 +104,6 @@ class Laporan extends Model
             return 'Tepat Waktu';
         }
         $days = $this->jumlah_hari_terlambat;
-        if ($days == 0) {
-            return 'Terlambat';
-        }
         return 'Terlambat ' . $days . ' hari';
     }
 
@@ -125,6 +142,11 @@ class Laporan extends Model
         return $this->hasMany(RiwayatVerifikasi::class, 'laporan_id', 'laporan_id');
     }
 
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by', 'user_id');
+    }
+
     public function getIdentitasPelaporAttribute()
     {
         $kelompok = $this->kelompokUsaha;
@@ -134,27 +156,25 @@ class Laporan extends Model
         $penyuluh = $kelompok?->penyuluh;
         $userPenyuluh = $penyuluh?->user;
 
-        // Bandingkan created_by langsung dengan user_id kelompok / lembaga tanpa relasi ke user
-        $createdBy = $this->created_by;
-        $kelompokUserId = $userKelompok?->user_id;
-        $lembagaUserId = $userLembaga?->user_id;
+        $creator = $this->creator;
 
         $isLembagaCreator = false;
-        if ($createdBy && $lembagaUserId && $createdBy === $lembagaUserId) {
+        if ($creator) {
+            $isLembagaCreator = ($creator->role && $creator->role->role_name === 'Lembaga');
+        } elseif ($this->created_by && $userLembaga && $this->created_by === $userLembaga->user_id) {
             $isLembagaCreator = true;
-        } elseif ($createdBy && $kelompokUserId && $createdBy === $kelompokUserId) {
-            $isLembagaCreator = false;
-        } else {
-            // Fallback: jika created_by diinput oleh Lembaga namun beda ID atau diinput akun Lembaga
-            $isLembagaCreator = ($createdBy && $createdBy !== $kelompokUserId);
         }
 
         $namaPelapor = $isLembagaCreator 
-            ? ($lembaga?->nama_lembaga ?? 'Lembaga Pembina')
-            : ($kelompok?->nama_usaha ?? 'Kelompok Usaha');
+            ? ($lembaga?->nama_lembaga ?? $creator?->nama ?? 'Lembaga Pembina')
+            : ($kelompok?->nama_usaha ?? $creator?->nama ?? 'Kelompok Binaan');
 
-        $tipePelapor = $isLembagaCreator ? 'Lembaga Pembina' : 'Kelompok Usaha';
-        $akunPenginput = $isLembagaCreator ? ($userLembaga?->nama ?? '-') : ($userKelompok?->nama ?? '-');
+        $tipePelapor = $isLembagaCreator ? 'Lembaga Pembina' : 'Kelompok Binaan';
+
+        // Nama akun penginput: Utamakan nama creator, jika null fallback ke nama pengelola kelompok / nama kelompok
+        $akunPenginput = $creator 
+            ? $creator->nama 
+            : ($userKelompok?->nama ?? $kelompok?->nama_usaha ?? 'Kelompok Binaan');
 
         return [
             'nama_pelapor'             => $namaPelapor,

@@ -47,7 +47,7 @@
 {{-- HEADER --}}
 <div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
     <div>
-        <h2 class="text-2xl font-bold text-[#1A3636]">Dashboard Kelompok Usaha</h2>
+        <h2 class="text-2xl font-bold text-[#1A3636]">Dashboard Kelompok Binaan</h2>
         <p class="text-xs text-gray-500 mt-1 font-medium">Selamat datang kembali, <span class="font-bold text-[#4F6F52]">{{ $kelompok->nama_kelompok }}</span></p>
     </div>
 
@@ -162,7 +162,7 @@
             <div class="text-right">
                 <p class="text-sm font-bold text-gray-800 group-hover:text-[#4F6F52] transition-colors">{{ $user->nama }}</p>
                 <p class="text-[10px] text-gray-500 uppercase tracking-wider">
-                    {{ $user->role->role_name }}
+                    Kelompok Binaan
                 </p>
             </div>
 
@@ -236,7 +236,7 @@
             <!-- Main Group Title & Subtitle -->
             <h4 class="text-base font-black text-[#1A3636] text-center tracking-tight line-clamp-2 mt-1">{{ $kelompok->nama_usaha }}</h4>
             <span class="mt-2 px-3 py-1 bg-[#4F6F52]/10 text-[#4F6F52] text-[10px] font-black rounded-full uppercase tracking-wider">
-                {{ $kelompok->jenis_kelompok_binaan ?? 'Kelompok Usaha' }}
+                {{ $kelompok->jenis_kelompok_binaan ?? 'Kelompok Binaan' }}
             </span>
         </div>
 
@@ -413,7 +413,7 @@
             <!-- Deskripsi Usaha -->
             @if($kelompok->deskripsi)
             <div class="pt-3 border-t border-gray-100">
-                <span class="text-[9px] font-bold text-gray-400 uppercase tracking-widest block mb-1">Deskripsi Kelompok Usaha</span>
+                <span class="text-[9px] font-bold text-gray-400 uppercase tracking-widest block mb-1">Deskripsi Kelompok Binaan</span>
                 <p class="text-xs text-gray-500 font-medium leading-relaxed italic">"{{ $kelompok->deskripsi }}"</p>
             </div>
             @endif

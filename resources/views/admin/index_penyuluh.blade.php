@@ -144,10 +144,14 @@
                     <td class="py-3 px-4 border border-gray-200/60 text-gray-500">{{ $user->email }}</td>
                     <td class="py-3 px-4 border border-gray-200/60 text-gray-500">{{ $user->contact_person ?? '-' }}</td>
                     <td class="py-3 px-4 border border-gray-200/60">
-                        <div class="flex justify-center gap-3">
+                        <div class="flex justify-center gap-2">
                             <button onclick="openDetailModal({{ json_encode($user) }}, {{ json_encode($user->penyuluh) }})"
                                class="w-9 h-9 flex items-center justify-center text-gray-500 bg-gray-50 hover:bg-gray-500 hover:text-white rounded-xl transition-all duration-300 shadow-sm" title="Lihat Detail">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                            <button onclick="openEditModal({{ json_encode($user) }}, {{ json_encode($user->penyuluh) }})"
+                               class="w-9 h-9 flex items-center justify-center text-amber-600 bg-amber-50 hover:bg-amber-500 hover:text-white rounded-xl transition-all duration-300 shadow-sm border border-amber-200/60" title="Edit Data">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                             </button>
                             <button onclick="openDeleteModal('{{ $user->user_id }}', '{{ $user->nama }}')"
                                class="w-9 h-9 flex items-center justify-center text-red-600 bg-red-50 hover:bg-red-600 hover:text-white rounded-xl transition-all duration-300 shadow-sm" title="Hapus Data">
@@ -188,9 +192,13 @@
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
         </div>
-        <form action="{{ route('penyuluh.store') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
+        <form action="{{ route('penyuluh.store') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4" autocomplete="off">
             @csrf
             
+            <!-- Dummy inputs to prevent browser password manager autofill -->
+            <input type="text" class="hidden" name="prevent_autofill_email" tabindex="-1" autocomplete="off" />
+            <input type="password" class="hidden" name="prevent_autofill_password" tabindex="-1" autocomplete="off" />
+
             <div class="flex flex-col md:flex-row gap-6">
                 <!-- Left Side: Foto Profil -->
                 <div class="flex flex-col items-center justify-center md:border-r md:border-gray-100 md:pr-6 pb-4 md:pb-0">
@@ -213,20 +221,16 @@
                 <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Nama Lengkap</label>
-                        <input type="text" name="nama" required placeholder="Nama lengkap penyuluh" class="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Email Address</label>
-                        <input type="email" name="email" required autocomplete="off" placeholder="email@contoh.com" class="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm">
+                        <input type="text" name="nama" required placeholder="Nama lengkap penyuluh" autocomplete="name" class="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm">
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">NIP (Nomor Induk Pegawai)</label>
-                        <input type="text" name="nip_penyuluh" required placeholder="Masukkan NIP" minlength="18" maxlength="18" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm">
+                        <input type="text" name="nip_penyuluh" required placeholder="Masukkan NIP" minlength="18" maxlength="18" oninput="this.value = this.value.replace(/[^0-9]/g, '')" autocomplete="off" class="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm">
                         <span class="text-[9px] text-gray-400 mt-0.5 block">* Hanya angka (18 digit)</span>
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Kode Penyuluh</label>
-                        <input type="text" name="kode_penyuluh" required placeholder="Contoh: P0001" maxlength="5" class="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm font-mono uppercase">
+                        <input type="text" name="kode_penyuluh" required placeholder="Contoh: P0001" maxlength="5" autocomplete="off" class="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm font-mono uppercase">
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Jabatan</label>
@@ -244,13 +248,17 @@
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Nomor HP / Contact Person</label>
-                        <input type="text" name="contact_person" placeholder="Contoh: 081234567890" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm">
+                        <input type="tel" name="contact_person" placeholder="Contoh: 081234567890" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" autocomplete="tel" class="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm">
                         <span class="text-[9px] text-gray-400 mt-0.5 block">* Hanya angka (maks 15 digit)</span>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Email Address</label>
+                        <input type="email" name="email" required autocomplete="email" placeholder="email@contoh.com" class="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm">
                     </div>
                     <div class="md:col-span-2">
                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Password</label>
                         <div class="relative">
-                            <input type="password" id="password" name="password" required minlength="8" placeholder="Masukkan password" class="w-full px-4 py-2 pr-12 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm">
+                            <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Masukkan password" class="w-full px-4 py-2 pr-12 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm">
                             <button type="button" onclick="togglePassword('password','iconPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
                                 <svg id="iconPassword" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -263,7 +271,7 @@
                     <div class="md:col-span-2">
                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Konfirmasi Password</label>
                         <div class="relative">
-                            <input type="password" id="password_confirmation" name="password_confirmation" required minlength="8" placeholder="Konfirmasi password" class="w-full px-4 py-2 pr-12 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm">
+                            <input type="password" id="password_confirmation" name="password_confirmation" required minlength="8" autocomplete="new-password" placeholder="Konfirmasi password" class="w-full px-4 py-2 pr-12 bg-gray-50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm">
                             <button type="button" onclick="togglePassword('password_confirmation','iconConfirm')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
                                 <svg id="iconConfirm" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -341,9 +349,13 @@
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
         </div>
-        <form id="formEdit" action="" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
+        <form id="formEdit" action="" method="POST" enctype="multipart/form-data" class="p-6 space-y-4" autocomplete="off">
             @csrf
             @method('PUT')
+
+            <!-- Dummy inputs to prevent browser password manager autofill -->
+            <input type="text" class="hidden" name="prevent_autofill_email" tabindex="-1" autocomplete="off" />
+            <input type="password" class="hidden" name="prevent_autofill_password" tabindex="-1" autocomplete="off" />
 
             <div class="flex flex-col md:flex-row gap-6">
                 <!-- Left Side: Foto Profil Edit -->
@@ -407,7 +419,7 @@
                     </div>
                     <div class="md:col-span-2">
                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Password Baru (Opsional)</label>
-                        <input type="password" name="password" placeholder="Kosongkan jika tidak diubah" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm">
+                        <input type="password" name="password" id="edit_password" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-4 focus:ring-[#4F6F52]/10 outline-none transition-all text-sm">
                     </div>
                 </div>
             </div>
@@ -497,6 +509,15 @@
         const form = modal.querySelector('form');
         form.reset();
 
+        setTimeout(() => {
+            const emailInput = form.querySelector('input[name="email"]');
+            const passInput = form.querySelector('input[name="password"]');
+            const passConfirm = form.querySelector('input[name="password_confirmation"]');
+            if (emailInput) emailInput.value = '';
+            if (passInput) passInput.value = '';
+            if (passConfirm) passConfirm.value = '';
+        }, 50);
+
         // Reset preview foto
         document.getElementById('tambah-foto-preview').src =
             'https://ui-avatars.com/api/?name=Penyuluh&background=4F6F52&color=fff';
@@ -575,6 +596,11 @@
         if (penyuluh) {
             document.getElementById('edit_nip').value = penyuluh.nip_penyuluh;
             document.getElementById('edit_kode_penyuluh').value = penyuluh.kode_penyuluh || '';
+        }
+
+        const editPass = document.getElementById('edit_password');
+        if (editPass) {
+            editPass.value = '';
         }
         
         openModal('modalEdit');

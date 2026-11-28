@@ -74,7 +74,7 @@
                     <select id="skemaSelect" name="skema"
                         class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-4 focus:ring-[#4F6F52]/10 focus:border-[#4F6F52] outline-none text-base text-gray-700 font-semibold shadow-sm transition-all cursor-pointer">
                         <option value="">-- Pilih Skema --</option>
-                        <option value="HD/HN" {{ old('skema') === 'HD/HN' ? 'selected' : '' }}>HN (Hutan Nagari)</option>
+                        <option value="HD/HN" {{ old('skema') === 'HD/HN' ? 'selected' : '' }}>HD/HN (Hutan Desa / Hutan Nagari)</option>
                         <option value="HKm" {{ old('skema') === 'HKm' ? 'selected' : '' }}>HKm (Hutan Kemasyarakatan)</option>
                         <option value="HTR" {{ old('skema') === 'HTR' ? 'selected' : '' }}>HTR (Hutan Tanaman Rakyat)</option>
                         <option value="HA" {{ old('skema') === 'HA' ? 'selected' : '' }}>HA (Hutan Adat)</option>
@@ -181,9 +181,27 @@ function onJenisKelompokChange(jenis) {
     document.getElementById('lembagaSelect').required = isKPS;
     document.getElementById('penyuluhSelect').required = isKTH;
 
-    // Reset kelompok container
-    kelompokCount = 0;
-    document.getElementById('kelompokContainer').innerHTML = '';
+    // Update label Nama Kelompok
+    document.querySelectorAll('.label-nama-usaha').forEach(el => {
+        el.textContent = 'Nama Kelompok';
+    });
+
+    // Toggle tombol Tambah Produk: hanya KTH yang boleh menambah lebih dari 1 produk per kelompok
+    document.querySelectorAll('.btn-add-product').forEach(btn => {
+        btn.classList.toggle('hidden', !isKTH);
+    });
+
+    // Setiap kelompok binaan KPS hanya dapat mengelola 1 produk
+    if (isKPS) {
+        for (let i = 0; i < kelompokCount; i++) {
+            const list = document.getElementById(`productList_${i}`);
+            if (list) {
+                while (list.children.length > 1) {
+                    list.removeChild(list.lastElementChild);
+                }
+            }
+        }
+    }
 
     if (isKPS) {
         // Pada KPS, tombol tambah kelompok muncul hanya jika Lembaga sudah dipilih
@@ -197,8 +215,8 @@ function onJenisKelompokChange(jenis) {
         document.getElementById('addKelompokBtnWrapper').classList.add('hidden');
     }
 
-    // Selalu buat 1 card form kelompok pertama saat jenis kelompok dipilih
-    if (jenis) {
+    // Pastikan form kelompok 1 tetap ada di halaman
+    if (kelompokCount === 0) {
         addKelompok();
     }
 }
@@ -219,6 +237,46 @@ function onLembagaChange(kode, nama) {
         el.textContent = nama;
     });
 }
+
+window.previewFotoProduk = function(input, kIdx, pIdx) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const previewSmall = document.getElementById(`prodPreview_${kIdx}_${pIdx}`);
+            const previewLarge = document.getElementById(`prodPreviewLarge_${kIdx}_${pIdx}`);
+            const icon = document.getElementById(`prodIcon_${kIdx}_${pIdx}`);
+            const wrap = document.getElementById(`prodPreviewWrap_${kIdx}_${pIdx}`);
+
+            if (previewSmall) {
+                previewSmall.src = e.target.result;
+                previewSmall.classList.remove('hidden');
+            }
+            if (previewLarge) {
+                previewLarge.src = e.target.result;
+            }
+            if (icon) {
+                icon.classList.add('hidden');
+            }
+            if (wrap) {
+                wrap.classList.remove('hidden');
+            }
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+};
+
+window.previewFotoKetua = function(input, idx) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const previewImg = document.getElementById(`foto_preview_${idx}`);
+            if (previewImg) {
+                previewImg.src = e.target.result;
+            }
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+};
 
 // =====================================================
 // ADD KELOMPOK
@@ -249,18 +307,23 @@ function addKelompok() {
                 <!-- Col 1: Akun Ketua -->
                 <div class="space-y-4">
                     <div class="flex items-center gap-4 pb-4 border-b border-gray-100">
-                        <div class="relative group shrink-0">
+                        <div class="relative group shrink-0" onclick="document.getElementById('foto_input_${idx}').click()">
                             <div class="w-20 h-20 rounded-full overflow-hidden border-2 border-[#4F6F52] shadow-md bg-gray-50 flex items-center justify-center cursor-pointer">
                                 <img id="foto_preview_${idx}" src="https://ui-avatars.com/api/?name=Kelompok&background=4F6F52&color=fff" class="w-full h-full object-cover">
                             </div>
-                            <label for="foto_input_${idx}" class="absolute inset-0 rounded-full flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                            <div class="absolute inset-0 rounded-full flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                            </label>
+                            </div>
                         </div>
-                        <div><span class="block text-sm font-bold text-gray-600 uppercase">Foto Ketua</span></div>
+                        <div>
+                            <button type="button" onclick="document.getElementById('foto_input_${idx}').click()" class="block text-sm font-bold text-gray-600 hover:text-[#4F6F52] uppercase text-left transition-colors">
+                                Foto Ketua
+                            </button>
+                            <span class="text-[10px] text-gray-400 font-semibold block mt-0.5">Klik untuk pilih foto</span>
+                        </div>
                         <input type="file" id="foto_input_${idx}" name="kelompok[${idx}][foto_profile]"
                             accept="image/jpg,image/jpeg,image/png,image/webp" class="hidden"
-                            onchange="document.getElementById('foto_preview_${idx}').src = URL.createObjectURL(this.files[0])">
+                            onchange="previewFotoKetua(this, ${idx})">
                     </div>
 
                     <div>
@@ -306,7 +369,7 @@ function addKelompok() {
                 <!-- Col 2: Info Kelompok -->
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-bold text-gray-500 uppercase mb-1">Nama KUPS <span class="text-red-500">*</span></label>
+                        <label class="block text-sm font-bold text-gray-500 uppercase mb-1"><span class="label-nama-usaha">Nama Kelompok</span> <span class="text-red-500">*</span></label>
                         <input type="text" name="kelompok[${idx}][nama_usaha]" required
                             class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#4F6F52]/20 focus:border-[#4F6F52] outline-none text-base font-semibold">
                     </div>
@@ -325,8 +388,8 @@ function addKelompok() {
                     <div class="space-y-3 border-t border-gray-100 pt-4 mt-4">
                         <div class="flex justify-between items-center mb-1">
                             <label class="block text-sm font-bold text-gray-500 uppercase tracking-wider">Produk Kelolaan <span class="text-red-500">*</span></label>
-                            ${isKPS ? '' : `<button type="button" onclick="addProduct(${idx})"
-                                class="text-xs bg-[#4F6F52]/10 hover:bg-[#4F6F52]/20 text-[#4F6F52] font-black px-3 py-1.5 rounded-lg transition-all">+ Tambah</button>`}
+                            <button type="button" id="btnAddProduct_${idx}" onclick="addProduct(${idx})"
+                                class="btn-add-product text-xs bg-[#4F6F52]/10 hover:bg-[#4F6F52]/20 text-[#4F6F52] font-black px-3 py-1.5 rounded-lg transition-all ${currentJenis === 'KTH (Kelompok Tani Hutan)' ? '' : 'hidden'}">+ Tambah</button>
                         </div>
                         <div id="productList_${idx}" class="space-y-3 max-h-48 overflow-y-auto pr-1">
                             ${buildProductRow(idx, 0)}
@@ -403,31 +466,35 @@ function removeKelompok(idx) {
 // =====================================================
 function buildProductRow(kIdx, pIdx) {
     return `
-    <div id="prod_${kIdx}_${pIdx}" class="bg-gray-50 p-3 rounded-2xl border border-gray-200">
-        <div class="flex items-center gap-2 mb-2">
+    <div id="prod_${kIdx}_${pIdx}" class="bg-white p-3 rounded-2xl border border-gray-200 shadow-sm transition-all">
+        <div class="flex items-center gap-2">
             <div class="flex-1">
                 <select name="kelompok[${kIdx}][products][${pIdx}][sub_produk_id]" required
-                    class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#4F6F52]/20 outline-none text-sm font-semibold cursor-pointer">
+                    class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#4F6F52]/20 outline-none text-sm font-semibold cursor-pointer">
                     <option value="">Pilih Produk</option>
                     ${PRODUK_OPTIONS_HTML}
                 </select>
             </div>
             <div>
-                <label class="cursor-pointer bg-white border border-gray-200 hover:bg-gray-50 px-3.5 py-2.5 rounded-xl flex items-center justify-center text-gray-500 shadow-sm transition-colors">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <label id="prodLabel_${kIdx}_${pIdx}" title="Pilih Foto Produk" class="cursor-pointer bg-gray-50 hover:bg-[#4F6F52]/10 border border-gray-200 hover:border-[#4F6F52] w-10 h-10 rounded-xl flex items-center justify-center text-gray-500 shadow-sm transition-all overflow-hidden relative">
+                    <svg id="prodIcon_${kIdx}_${pIdx}" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <img id="prodPreview_${kIdx}_${pIdx}" class="hidden w-full h-full object-cover rounded-xl">
                     <input type="file" name="kelompok[${kIdx}][products][${pIdx}][foto_produk]"
-                        class="hidden" accept="image/*"
-                        onchange="document.getElementById('prodPreview_${kIdx}_${pIdx}').src = URL.createObjectURL(this.files[0]); document.getElementById('prodPreviewWrap_${kIdx}_${pIdx}').classList.remove('hidden')">
+                        class="hidden" accept="image/jpg,image/jpeg,image/png,image/webp"
+                        onchange="previewFotoProduk(this, '${kIdx}', '${pIdx}')">
                 </label>
             </div>
             <button type="button" onclick="removeProduct('prod_${kIdx}_${pIdx}')"
-                class="text-red-400 hover:text-red-600 p-2.5 bg-red-50 rounded-xl shadow-sm transition-colors">
+                class="text-red-400 hover:text-red-600 p-2.5 bg-red-50 hover:bg-red-100 rounded-xl shadow-sm transition-colors">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
-        <div id="prodPreviewWrap_${kIdx}_${pIdx}" class="hidden flex items-center gap-2 px-1">
-            <img id="prodPreview_${kIdx}_${pIdx}" class="w-10 h-10 object-cover rounded-lg shadow-sm border border-gray-200">
-            <span class="text-xs text-green-600 font-bold">✓ Foto terunggah</span>
+        <div id="prodPreviewWrap_${kIdx}_${pIdx}" class="hidden mt-2 flex items-center gap-2 pt-2 border-t border-gray-100">
+            <img id="prodPreviewLarge_${kIdx}_${pIdx}" class="w-12 h-12 object-cover rounded-xl shadow-sm border border-gray-200">
+            <div>
+                <span class="text-xs text-emerald-700 font-extrabold block">✓ Foto Berhasil Ditambahkan</span>
+                <span class="text-[10px] text-gray-400 font-semibold block">Klik tombol gambar untuk mengganti</span>
+            </div>
         </div>
     </div>`;
 }
@@ -538,6 +605,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const oldJenis = '{{ old("jenis_kelompok_binaan") }}';
     const oldKelompok = @json(old('kelompok', []));
 
+    // Selalu tampilkan form kelompok 1 langsung di satu halaman
+    if (kelompokCount === 0) {
+        addKelompok();
+    }
+
     if (oldJenis) {
         const sel = document.getElementById('jenisKelompokSelect');
         sel.value = oldJenis;
@@ -561,7 +633,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Restore dynamic kelompok cards & fields if old inputs exist
         if (Array.isArray(oldKelompok) && oldKelompok.length > 0) {
-            // Clear default first card created by onJenisKelompokChange
             kelompokCount = 0;
             document.getElementById('kelompokContainer').innerHTML = '';
 

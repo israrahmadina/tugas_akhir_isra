@@ -8,9 +8,16 @@ use Illuminate\Http\Request;
 
 class KategoriProdukController extends Controller
 {
+    protected $kategoriModel;
+
+    public function __construct(?KategoriProduk $kategoriModel = null)
+    {
+        $this->kategoriModel = $kategoriModel ?? new KategoriProduk();
+    }
+
     public function index()
     {
-        $kategori = KategoriProduk::withCount('produks')->orderBy('kategori_id', 'desc')->get();
+        $kategori = $this->kategoriModel->withCount('produks')->orderBy('kategori_id', 'desc')->get();
         return view('admin.index_kategori_produk', compact('kategori'));
     }
 
@@ -23,7 +30,7 @@ class KategoriProdukController extends Controller
                 'max:255',
                 function ($attribute, $value, $fail) {
                     $normalized = strtolower(preg_replace('/[\s\-_]+/', '', $value));
-                    $exists = KategoriProduk::whereRaw("LOWER(REPLACE(REPLACE(REPLACE(nama_kategori, ' ', ''), '-', ''), '_', '')) = ?", [$normalized])->exists();
+                    $exists = $this->kategoriModel->whereRaw("LOWER(REPLACE(REPLACE(REPLACE(nama_kategori, ' ', ''), '-', ''), '_', '')) = ?", [$normalized])->exists();
                     if ($exists) {
                         $fail('Nama kategori sudah terdaftar (nama yang mirip sudah ada).');
                     }
@@ -31,7 +38,7 @@ class KategoriProdukController extends Controller
             ],
         ]);
 
-        KategoriProduk::create([
+        $this->kategoriModel->create([
             'nama_kategori' => $request->nama_kategori,
         ]);
 
@@ -40,7 +47,7 @@ class KategoriProdukController extends Controller
 
     public function update(Request $request, $id)
     {
-        $kategori = KategoriProduk::findOrFail($id);
+        $kategori = $this->kategoriModel->findOrFail($id);
 
         $request->validate([
             'nama_kategori' => [
@@ -49,7 +56,7 @@ class KategoriProdukController extends Controller
                 'max:255',
                 function ($attribute, $value, $fail) use ($id) {
                     $normalized = strtolower(preg_replace('/[\s\-_]+/', '', $value));
-                    $exists = KategoriProduk::whereRaw("LOWER(REPLACE(REPLACE(REPLACE(nama_kategori, ' ', ''), '-', ''), '_', '')) = ?", [$normalized])
+                    $exists = $this->kategoriModel->whereRaw("LOWER(REPLACE(REPLACE(REPLACE(nama_kategori, ' ', ''), '-', ''), '_', '')) = ?", [$normalized])
                         ->where('kategori_id', '!=', $id)
                         ->exists();
                     if ($exists) {
@@ -68,7 +75,7 @@ class KategoriProdukController extends Controller
 
     public function destroy($id)
     {
-        $kategori = KategoriProduk::findOrFail($id);
+        $kategori = $this->kategoriModel->findOrFail($id);
 
         if ($kategori->produks()->count() > 0) {
             return redirect()->back()->withErrors([

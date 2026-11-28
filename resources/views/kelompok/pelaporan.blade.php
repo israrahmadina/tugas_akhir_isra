@@ -14,8 +14,8 @@
 {{-- HEADER --}}
 <div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
     <div>
-        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-[#4F6F52] block mb-0.5">Kelompok Usaha</p>
-        <h1 class="text-2xl font-bold text-[#1A3636]">Pelaporan Kelompok Usaha</h1>
+        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-[#4F6F52] block mb-0.5">Kelompok Binaan</p>
+        <h1 class="text-2xl font-bold text-[#1A3636]">Pelaporan Kelompok Binaan</h1>
         <p class="text-xs text-gray-500 mt-1 font-medium">Kirimkan laporan produksi secara periodik sesuai jadwal yang telah ditentukan.</p>
     </div>
 
@@ -114,7 +114,7 @@
         <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 pl-6 border-l border-gray-100 group hover:opacity-80 transition-opacity">
             <div class="text-right">
                 <p class="text-sm font-bold text-gray-800 group-hover:text-[#4F6F52] transition-colors">{{ $user->nama }}</p>
-                <p class="text-[10px] text-gray-500 uppercase tracking-wider">{{ $user->role->role_name }}</p>
+                <p class="text-[10px] text-gray-500 uppercase tracking-wider">Kelompok Binaan</p>
             </div>
             @if($user->foto_profile)
                 <img src="{{ asset('storage/' . $user->foto_profile) }}" class="w-10 h-10 rounded-full object-cover border-2 border-[#4F6F52]/30 shadow-sm group-hover:border-[#4F6F52] transition-all">
@@ -826,9 +826,77 @@
 
     function showConfirmSubmit() {
         const form = document.getElementById('formReport');
-        if (!form.reportValidity()) {
+
+        // --- Custom validation: cek bukti file ---
+        const isEdit = document.getElementById('methodField').innerHTML.includes('PUT');
+        const existingVisibleCount = document.querySelectorAll('#buktiFilesList > div:not(.opacity-50)').length;
+        const hasNewFiles = selectedFilesList.length > 0;
+        const hasBukti = hasNewFiles || existingVisibleCount > 0;
+
+        if (!hasBukti) {
+            // Scroll modal form ke drop zone dan highlight
+            const dropZone = document.getElementById('dropZone');
+            const formScroll = document.getElementById('formReport');
+
+            // Hapus error lama jika ada
+            const oldErr = document.getElementById('buktiErrorMsg');
+            if (oldErr) oldErr.remove();
+
+            // Tambahkan pesan error di bawah drop zone
+            const errMsg = document.createElement('p');
+            errMsg.id = 'buktiErrorMsg';
+            errMsg.className = 'text-xs text-rose-600 font-bold mt-1.5 flex items-center gap-1';
+            errMsg.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Bukti pelaporan wajib diupload sebelum mengirim laporan.`;
+            dropZone.parentNode.insertBefore(errMsg, dropZone.nextSibling);
+
+            // Highlight drop zone dengan border merah
+            dropZone.classList.add('border-rose-400', 'bg-rose-50/50');
+            dropZone.classList.remove('border-gray-200', 'bg-gray-50');
+
+            // Scroll form modal ke drop zone
+            dropZone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // Hapus highlight setelah beberapa detik
+            setTimeout(() => {
+                dropZone.classList.remove('border-rose-400', 'bg-rose-50/50');
+                dropZone.classList.add('border-gray-200', 'bg-gray-50');
+            }, 3000);
+
+            // Hapus pesan error saat file ditambahkan
+            const fileInput = document.getElementById('input_bukti_file');
+            const removeErrOnce = () => {
+                const e = document.getElementById('buktiErrorMsg');
+                if (e) e.remove();
+                fileInput.removeEventListener('change', removeErrOnce);
+                dropZone.removeEventListener('drop', removeErrOnce);
+            };
+            fileInput.addEventListener('change', removeErrOnce);
+            dropZone.addEventListener('drop', removeErrOnce);
+
             return;
         }
+
+        // --- Validasi field HTML5 biasa ---
+        // Sebelum reportValidity, pastikan file input tidak memblokir jika sudah ada bukti
+        const fileInput = document.getElementById('input_bukti_file');
+        const prevRequired = fileInput.required;
+        fileInput.required = false; // sudah divalidasi manual di atas
+
+        if (!form.reportValidity()) {
+            fileInput.required = prevRequired;
+            // Scroll ke elemen yang invalid di dalam modal
+            const invalidEl = form.querySelector(':invalid');
+            if (invalidEl) {
+                invalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                invalidEl.focus();
+            }
+            return;
+        }
+        fileInput.required = prevRequired;
+
+        // Hapus error bukti jika ada
+        const oldErr = document.getElementById('buktiErrorMsg');
+        if (oldErr) oldErr.remove();
         
         // Hide report modal
         const modalReport = document.getElementById('modalReport');

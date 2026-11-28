@@ -54,15 +54,20 @@ class TargetKphlController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'target' => 'required|numeric|min:0',
+            'target' => 'required|numeric|min:0.01',
         ]);
 
         $pivot = KelompokUsahaSubProduk::findOrFail($id);
+
+        if ($pivot->target_sub_produk > 0) {
+            return redirect()->back()->with('error', 'Target produksi yang telah ditetapkan bersifat acuan tahunan dan tidak dapat diubah kembali.');
+        }
+
         $pivot->update([
             'target_sub_produk' => $request->target,
         ]);
 
-        return redirect()->back()->with('success', 'Target produksi berhasil diperbarui.');
+        return redirect()->back()->with('success', 'Target produksi berhasil ditetapkan.');
     }
 }
 

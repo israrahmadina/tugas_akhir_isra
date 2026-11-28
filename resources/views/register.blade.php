@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registrasi Kelompok Usaha</title>
+    <title>Registrasi Kelompok Binaan</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -18,7 +18,7 @@
     <!-- HEADER -->
     <div class="px-8 py-5 flex items-center justify-between bg-[#1C3A2A]">
         <div>
-            <h2 class="text-base font-semibold text-white">Registrasi Kelompok Usaha</h2>
+            <h2 class="text-base font-semibold text-white">Registrasi Kelompok Binaan</h2>
             <p class="text-xs text-white/50 mt-0.5">Lengkapi semua informasi di bawah ini</p>
         </div>
         <a href="{{ route('login') }}" class="text-xs text-white/50 hover:text-white/80 transition-colors">
@@ -97,16 +97,16 @@
                     </div>
                 </div>
 
-                <!-- CARD 2: INFORMASI KELOMPOK USAHA -->
+                <!-- CARD 2: INFORMASI KELOMPOK BINAAN -->
                 <div class="bg-white border border-gray-150 rounded-xl p-5 shadow-sm space-y-4">
                     <div class="flex items-center gap-2 pb-3 border-b border-gray-100">
                         <div class="w-1 h-4 rounded-full bg-[#3B6D11]"></div>
-                        <h3 class="text-xs font-bold text-gray-700 uppercase tracking-widest">Informasi Kelompok Usaha</h3>
+                        <h3 class="text-xs font-bold text-gray-700 uppercase tracking-widest">Informasi Kelompok Binaan</h3>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Nama Kelompok Usaha</label>
-                            <input type="text" name="nama_usaha" id="nama_usaha" value="{{ old('nama_usaha') }}" required placeholder="Nama Kelompok Usaha"
+                            <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Nama Kelompok Binaan</label>
+                            <input type="text" name="nama_usaha" id="nama_usaha" value="{{ old('nama_usaha') }}" required placeholder="Nama Kelompok Binaan"
                                 class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg outline-none focus:border-[#3B6D11] focus:ring-1 focus:ring-[#3B6D11]/20 transition-all bg-gray-50">
                         </div>
                         <div>
@@ -150,11 +150,11 @@
                             <select id="skema" name="skema"
                                 class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg outline-none focus:border-[#3B6D11] bg-gray-50 text-gray-700">
                                 <option value="">-- Pilih Skema --</option>
-                                <option value="HN (Hutan Nagari)">HN (Hutan Nagari)</option>
-                                <option value="HKm (Hutan Kemasyarakatan)">HKm (Hutan Kemasyarakatan)</option>
-                                <option value="HTR (Hutan Tanaman Rakyat)">HTR (Hutan Tanaman Rakyat)</option>
-                                <option value="HA (Hutan Adat)">HA (Hutan Adat)</option>
-                                <option value="KK (Kemitraan Kehutanan)">KK (Kemitraan Kehutanan)</option>
+                                <option value="HD/HN">HD/HN (Hutan Desa / Hutan Nagari)</option>
+                                <option value="HKm">HKm (Hutan Kemasyarakatan)</option>
+                                <option value="HTR">HTR (Hutan Tanaman Rakyat)</option>
+                                <option value="HA">HA (Hutan Adat)</option>
+                                <option value="KK">KK (Kemitraan Kehutanan)</option>
                             </select>
                         </div>
                         <div id="token_wrapper" class="hidden">
@@ -171,11 +171,11 @@
                     </div>
                 </div>
 
-                <!-- CARD 4: ALAMAT KELOMPOK USAHA -->
+                <!-- CARD 4: ALAMAT KELOMPOK BINAAN -->
                 <div class="bg-white border border-gray-150 rounded-xl p-5 shadow-sm space-y-4">
                     <div class="flex items-center gap-2 pb-3 border-b border-gray-100">
                         <div class="w-1 h-4 rounded-full bg-[#3B6D11]"></div>
-                        <h3 class="text-xs font-bold text-gray-700 uppercase tracking-widest">Alamat Kelompok Usaha</h3>
+                        <h3 class="text-xs font-bold text-gray-700 uppercase tracking-widest">Alamat Kelompok Binaan</h3>
                     </div>
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                         <div>
@@ -279,7 +279,7 @@
 
         <!-- INFO -->
         <div class="p-3 bg-amber-50 border border-amber-100 rounded-xl text-xs text-amber-700">
-            <strong>Penting:</strong> Pastikan data yang Anda masukkan adalah benar dan sesuai dengan data kelompok usaha Anda yang sebenarnya.
+            <strong>Penting:</strong> Pastikan data yang Anda masukkan adalah benar dan sesuai dengan data kelompok binaan Anda yang sebenarnya.
         </div>
 
     </div>
@@ -292,7 +292,7 @@
         </a>
         <button type="submit"
             class="px-5 py-2.5 text-sm rounded-lg bg-[#3B6D11] hover:bg-[#27500A] text-white font-medium transition-colors shadow-sm">
-            Daftarkan Kelompok Usaha
+            Daftarkan Kelompok Binaan
         </button>
     </div>
 

@@ -1,0 +1,106 @@
+@startuml SequenceDiagram_KelolaKategoriProduk
+mainframe **sd kelola kategori produk**
+
+' =======================================================
+' GAYA VISUAL PERSIS SEPERTI GAMBAR ACUAN (sd logout & sd register)
+' =======================================================
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam defaultFontColor #000000
+
+skinparam ArrowColor #2D3748
+skinparam ArrowFontColor #000000
+skinparam ArrowFontSize 11
+
+skinparam LifeLineBorderColor #5C6479
+skinparam LifeLineBackgroundColor #FFFFFF
+
+skinparam ParticipantBorderColor #5C6479
+skinparam ParticipantBackgroundColor #ECECFF
+skinparam ParticipantFontColor #000000
+skinparam ParticipantFontSize 11
+
+skinparam ActorBorderColor #5C6479
+skinparam ActorBackgroundColor #ECECFF
+skinparam ActorFontColor #000000
+skinparam ActorFontSize 11
+
+skinparam GroupBorderColor #5C6479
+skinparam GroupHeaderFontColor #000000
+skinparam GroupFontColor #000000
+skinparam GroupBackgroundColor transparent
+
+' Definisi Partisipan (BCE / Robustness Analysis)
+actor "Admin" as actor #ECECFF
+boundary "halaman dashboard" as dashboard #ECECFF
+control "KategoriProdukController" as controller #ECECFF
+entity "KategoriProduk" as kategori #ECECFF
+boundary "halaman kelola kategori" as view_kategori #ECECFF
+
+' Aktivasi awal Actor
+activate actor
+
+' -------------------------------------------------------
+' TAHAP 1: REQUEST & MENAMPILKAN DATA KATEGORI
+' -------------------------------------------------------
+actor -> dashboard : klik menu kelola kategori()
+activate dashboard
+
+dashboard -> controller : req data kategori()
+deactivate dashboard
+activate controller
+
+controller -> kategori : get data kategori()
+activate kategori
+kategori -> controller : respon data kategori()
+deactivate kategori
+
+controller -> view_kategori : menampilkan halaman kategori()
+activate view_kategori
+deactivate controller
+deactivate view_kategori
+
+' -------------------------------------------------------
+' TAHAP 2: ALTERNATIF PROSES KELOLA DATA (SIMPAN / GAGAL)
+' -------------------------------------------------------
+alt kelola kategori berhasil
+    actor -> view_kategori : isi form kategori & submit()
+    activate view_kategori
+    
+    view_kategori -> controller : kirim data kategori()
+    activate controller
+    
+    controller -> kategori : verifikasi & simpan data()
+    activate kategori
+    kategori -> controller : respon data tersimpan()
+    deactivate kategori
+    
+    controller -> view_kategori : menampilkan notifikasi sukses()
+    deactivate controller
+    
+    view_kategori -> actor : menampilkan pesan kategori berhasil disimpan()
+    deactivate view_kategori
+
+else kelola kategori gagal
+    actor -> view_kategori : isi form kategori & submit()
+    activate view_kategori
+    
+    view_kategori -> controller : kirim data kategori()
+    activate controller
+    
+    controller -> kategori : verifikasi nama kategori()
+    activate kategori
+    kategori -> controller : respon nama duplikat / invalid()
+    deactivate kategori
+    
+    controller -> view_kategori : menampilkan pesan error()
+    deactivate controller
+    
+    view_kategori -> actor : menampilkan pesan nama kategori sudah terdaftar()
+    deactivate view_kategori
+end
+
+deactivate actor
+
+@enduml

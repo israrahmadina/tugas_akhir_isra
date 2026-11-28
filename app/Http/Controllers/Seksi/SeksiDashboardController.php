@@ -103,9 +103,10 @@ class SeksiDashboardController extends Controller
 
         // Ambil daftar tahun unik dari data laporan terverifikasi & tervalidasi untuk dropdown filter
         $availableYears = DB::table('laporan')
-            ->where('status_verifikasi_penyuluh', '=', 'diverifikasi')
-            ->where('status_validasi_seksi', '=', 'divalidasi')
-            ->selectRaw('EXTRACT(YEAR FROM created_at) as year')
+            ->leftJoin('jadwal_pelaporan', 'laporan.jadwal_id', '=', 'jadwal_pelaporan.jadwal_id')
+            ->where('laporan.status_verifikasi_penyuluh', '=', 'diverifikasi')
+            ->where('laporan.status_validasi_seksi', '=', 'divalidasi')
+            ->selectRaw('EXTRACT(YEAR FROM COALESCE(jadwal_pelaporan.tanggal_mulai, laporan.created_at)) as year')
             ->distinct()
             ->pluck('year')
             ->map(fn($y) => (int)$y)
@@ -120,6 +121,7 @@ class SeksiDashboardController extends Controller
             ->join('kelompok_usaha', 'laporan.kelompok_id', '=', 'kelompok_usaha.kelompok_id')
             ->join('sub_produk', 'laporan.sub_produk_id', '=', 'sub_produk.sub_produk_id')
             ->join('produk', 'sub_produk.produk_id', '=', 'produk.produk_id')
+            ->leftJoin('jadwal_pelaporan', 'laporan.jadwal_id', '=', 'jadwal_pelaporan.jadwal_id')
             ->leftJoin('kelompok_usaha_sub_produk', function($join) {
                 $join->on('kelompok_usaha_sub_produk.kelompok_id', '=', 'kelompok_usaha.kelompok_id')
                      ->on('kelompok_usaha_sub_produk.sub_produk_id', '=', 'sub_produk.sub_produk_id');
@@ -128,11 +130,11 @@ class SeksiDashboardController extends Controller
             ->where('laporan.status_validasi_seksi', '=', 'divalidasi');
 
         if ($selectedYear && $selectedYear !== 'all') {
-            $chartQuery->whereRaw('EXTRACT(YEAR FROM laporan.created_at) = ?', [$selectedYear]);
+            $chartQuery->whereRaw('EXTRACT(YEAR FROM COALESCE(jadwal_pelaporan.tanggal_mulai, laporan.created_at)) = ?', [$selectedYear]);
         }
 
         if ($selectedMonth && $selectedMonth !== 'all') {
-            $chartQuery->whereRaw('EXTRACT(MONTH FROM laporan.created_at) = ?', [$selectedMonth]);
+            $chartQuery->whereRaw('EXTRACT(MONTH FROM COALESCE(jadwal_pelaporan.tanggal_mulai, laporan.created_at)) = ?', [$selectedMonth]);
         }
 
         $laporanPerProduk = $chartQuery->select(
@@ -160,8 +162,8 @@ class SeksiDashboardController extends Controller
         // Rincian kelompok binaan per sub-produk (hanya dari laporan tervalidasi)
         foreach ($laporanPerProduk as $item) {
             if ($item->indikator_pelaporan === 'stup') {
-                $item->total_produksi = (float)$item->total_stup_vol;
-                $item->satuan = 'Stup';
+                $item->total_produksi = (float)$item->total_produksi_vol;
+                $item->total_stup = (float)$item->total_stup_vol;
                 $item->menggunakan_stup = true;
                 $item->menggunakan_pengunjung = false;
             } elseif ($item->indikator_pelaporan === 'pengunjung') {
@@ -177,40 +179,50 @@ class SeksiDashboardController extends Controller
 
             $rincianQuery = DB::table('kelompok_usaha_sub_produk')
                 ->join('kelompok_usaha', 'kelompok_usaha_sub_produk.kelompok_id', '=', 'kelompok_usaha.kelompok_id')
-                ->leftJoin('laporan', function($join) use ($item, $selectedYear, $selectedMonth) {
-                    $j = $join->on('laporan.kelompok_id', '=', 'kelompok_usaha.kelompok_id')
+                ->leftJoin('laporan', function($join) use ($item) {
+                    $join->on('laporan.kelompok_id', '=', 'kelompok_usaha.kelompok_id')
                          ->where('laporan.sub_produk_id', '=', $item->sub_produk_id)
                          ->where('laporan.status_verifikasi_penyuluh', '=', 'diverifikasi')
                          ->where('laporan.status_validasi_seksi', '=', 'divalidasi');
-
-                    if ($selectedYear && $selectedYear !== 'all') {
-                        $j->whereRaw('EXTRACT(YEAR FROM laporan.created_at) = ?', [$selectedYear]);
-                    }
-                    if ($selectedMonth && $selectedMonth !== 'all') {
-                        $j->whereRaw('EXTRACT(MONTH FROM laporan.created_at) = ?', [$selectedMonth]);
-                    }
                 })
-                ->where('kelompok_usaha_sub_produk.sub_produk_id', $item->sub_produk_id)
-                ->select(
+                ->leftJoin('jadwal_pelaporan', 'laporan.jadwal_id', '=', 'jadwal_pelaporan.jadwal_id')
+                ->where('kelompok_usaha_sub_produk.sub_produk_id', $item->sub_produk_id);
+
+            if ($selectedYear && $selectedYear !== 'all') {
+                $rincianQuery->where(function($q) use ($selectedYear) {
+                    $q->whereNull('laporan.laporan_id')
+                      ->orWhereRaw('EXTRACT(YEAR FROM COALESCE(jadwal_pelaporan.tanggal_mulai, laporan.created_at)) = ?', [$selectedYear]);
+                });
+            }
+            if ($selectedMonth && $selectedMonth !== 'all') {
+                $rincianQuery->where(function($q) use ($selectedMonth) {
+                    $q->whereNull('laporan.laporan_id')
+                      ->orWhereRaw('EXTRACT(MONTH FROM COALESCE(jadwal_pelaporan.tanggal_mulai, laporan.created_at)) = ?', [$selectedMonth]);
+                });
+            }
+
+            $rincianList = $rincianQuery->select(
                     'kelompok_usaha.nama_usaha',
                     DB::raw('COALESCE(SUM(laporan.jumlah_produksi), 0) as total_produksi_raw'),
                     DB::raw('COALESCE(SUM(laporan.jumlah_stup), 0) as total_stup_raw'),
-                    DB::raw('COALESCE(SUM(COALESCE(laporan.jumlah_wni, 0) + COALESCE(laporan.jumlah_wna, 0)), 0) as total_pengunjung_raw')
+                    DB::raw('COALESCE(SUM(laporan.jumlah_wni), 0) as total_wni_raw'),
+                    DB::raw('COALESCE(SUM(laporan.jumlah_wna), 0) as total_wna_raw'),
+                    DB::raw('COALESCE(SUM(COALESCE(laporan.jumlah_wni, 0) + COALESCE(laporan.jumlah_wna, 0)), 0) as total_pengunjung_raw'),
+                    DB::raw('COALESCE(MAX(laporan.target_laporan), MAX(kelompok_usaha_sub_produk.target_sub_produk), 0) as total_target_raw')
                 )
                 ->groupBy('kelompok_usaha.kelompok_id', 'kelompok_usaha.nama_usaha')
                 ->get()
                 ->map(function($r) use ($item) {
-                    if ($item->indikator_pelaporan === 'stup') {
-                        $r->total_produksi_kelompok = (float)$r->total_stup_raw;
-                    } elseif ($item->indikator_pelaporan === 'pengunjung') {
-                        $r->total_produksi_kelompok = (float)$r->total_pengunjung_raw;
-                    } else {
-                        $r->total_produksi_kelompok = (float)$r->total_produksi_raw;
-                    }
+                    $r->total_produksi_kelompok = (float)$r->total_produksi_raw;
+                    $r->total_stup_kelompok = (float)$r->total_stup_raw;
+                    $r->total_wni_kelompok = (float)$r->total_wni_raw;
+                    $r->total_wna_kelompok = (float)$r->total_wna_raw;
+                    $r->total_pengunjung_kelompok = (float)$r->total_pengunjung_raw;
+                    $r->total_target_kelompok = (float)$r->total_target_raw;
                     return $r;
                 });
 
-            $item->rincian_kelompok = $rincianQuery;
+            $item->rincian_kelompok = $rincianList;
         }
 
         // Skala maksimum Y-Axis
@@ -236,5 +248,15 @@ class SeksiDashboardController extends Controller
             'selectedYear',
             'selectedMonth'
         ));
+    }
+
+    public function riwayat(Request $request)
+    {
+        return app(\App\Http\Controllers\Kphl\KphlDashboardController::class)->riwayat($request);
+    }
+
+    public function downloadLaporan(Request $request)
+    {
+        return app(\App\Http\Controllers\Kphl\KphlDashboardController::class)->downloadLaporan($request);
     }
 }

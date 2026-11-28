@@ -11,7 +11,7 @@
         <div>
             <span class="text-[10px] font-black uppercase tracking-[0.2em] text-[#97c27b] block mb-0.5">Lembaga</span>
             <h1 class="text-xl font-extrabold text-white tracking-tight">Pelaporan Kelompok Binaan</h1>
-            <p class="text-xs text-white/50 mt-0.5">Kirimkan laporan produksi atas nama kelompok usaha di bawah naungan <span class="text-[#97c27b] font-bold">{{ $lembaga->nama_lembaga }}</span></p>
+            <p class="text-xs text-white/50 mt-0.5">Kirimkan laporan produksi atas nama kelompok binaan di bawah naungan <span class="text-[#97c27b] font-bold">{{ $lembaga->nama_lembaga }}</span></p>
         </div>
     </div>
 </div>
@@ -79,7 +79,7 @@
                     </div>
 
                     @if($reportedByKelompok)
-                        <div class="w-full py-2.5 bg-blue-50 text-blue-800 text-[10px] font-black uppercase tracking-widest rounded-xl flex items-center justify-center gap-1.5 border border-blue-200 text-center" title="Laporan sudah dikirimkan secara mandiri oleh Kelompok Usaha">
+                        <div class="w-full py-2.5 bg-blue-50 text-blue-800 text-[10px] font-black uppercase tracking-widest rounded-xl flex items-center justify-center gap-1.5 border border-blue-200 text-center" title="Laporan sudah dikirimkan secara mandiri oleh Kelompok Binaan">
                             ℹ️ Dilaporkan oleh Kelompok
                         </div>
                     @elseif($canLapor)
@@ -104,7 +104,7 @@
     </div>
 @empty
     <div class="py-16 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200 text-center">
-        <p class="text-sm text-gray-400 font-bold uppercase tracking-widest">Belum ada kelompok usaha di bawah lembaga ini.</p>
+        <p class="text-sm text-gray-400 font-bold uppercase tracking-widest">Belum ada kelompok binaan di bawah lembaga ini.</p>
     </div>
 @endforelse
 
@@ -162,12 +162,16 @@
             {{-- Bukti --}}
             <div>
                 <p class="text-sm font-bold text-gray-700 mb-1">Bukti Pelaporan</p>
-                <div class="relative border-2 border-dashed border-gray-200 rounded-2xl bg-gray-50 hover:border-[#4F6F52]/50 transition-all cursor-pointer py-6 text-center" onclick="document.getElementById('input_bukti_file').click()">
+                <div class="relative border-2 border-dashed border-gray-200 rounded-2xl bg-gray-50 hover:border-[#4F6F52]/50 transition-all cursor-pointer py-6 text-center"
+                    onclick="document.getElementById('input_bukti_file').click()"
+                    ondragover="event.preventDefault(); this.classList.add('border-[#4F6F52]','bg-[#4F6F52]/5');"
+                    ondragleave="this.classList.remove('border-[#4F6F52]','bg-[#4F6F52]/5');"
+                    ondrop="event.preventDefault(); this.classList.remove('border-[#4F6F52]','bg-[#4F6F52]/5'); handleFilesAdded(event.dataTransfer.files);">
                     <p class="text-xs font-semibold text-gray-500">Klik untuk pilih file</p>
-                    <p class="text-[10px] text-gray-400">PDF, PNG, JPG — maks. 2 MB per file</p>
-                    <input type="file" name="bukti_file[]" id="input_bukti_file" accept="image/*,application/pdf" multiple class="hidden" onchange="previewFiles(this)">
+                    <p class="text-[10px] text-gray-400">PDF, PNG, JPG — maks. 2 MB per file (maksimal 5 file)</p>
+                    <input type="file" name="bukti_file[]" id="input_bukti_file" accept="image/*,application/pdf" multiple class="hidden" onchange="handleFilesAdded(this.files)">
                 </div>
-                <div id="file_preview_list" class="mt-2 space-y-1"></div>
+                <div id="file_preview_list" class="mt-2 space-y-1.5"></div>
             </div>
 
             {{-- Keterangan --}}
@@ -191,6 +195,7 @@
 @push('scripts')
 <script>
     window.visitorBasedSubProdukIds = [];
+    let selectedFilesList = [];
 
     function openModal(id) {
         const overlay = document.getElementById('modalOverlay');
@@ -219,38 +224,86 @@
         });
     }
 
-    function previewFiles(input) {
-        const list = document.getElementById('file_preview_list');
-        list.innerHTML = '';
-        const allowedTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
-        const maxSize = 2 * 1024 * 1024; // 2MB
-        let invalid = false;
+    function handleFilesAdded(files) {
+        if (!files || files.length === 0) return;
 
-        Array.from(input.files).forEach(f => {
-            if (!allowedTypes.includes(f.type)) {
+        const remainingSlots = 5 - selectedFilesList.length;
+        if (remainingSlots <= 0) {
+            alert('Maksimal total bukti pelaporan adalah 5 file. Anda sudah mencapai batas maksimal.');
+            return;
+        }
+
+        let filesToAdd = Array.from(files);
+        if (filesToAdd.length > remainingSlots) {
+            alert(`Maksimal total bukti pelaporan adalah 5 file. Hanya ${remainingSlots} file pertama yang akan ditambahkan.`);
+            filesToAdd = filesToAdd.slice(0, remainingSlots);
+        }
+
+        const allowedTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
+        const allowedExtensions = ['pdf', 'png', 'jpg', 'jpeg', 'webp'];
+        const maxSize = 2 * 1024 * 1024; // 2MB
+
+        filesToAdd.forEach(f => {
+            const ext = f.name.split('.').pop().toLowerCase();
+            if (!allowedTypes.includes(f.type) && !allowedExtensions.includes(ext)) {
                 alert(`File "${f.name}" format tidak diizinkan. Hanya PDF, PNG, JPG, JPEG, WEBP yang diperbolehkan.`);
-                invalid = true;
                 return;
             }
             if (f.size > maxSize) {
                 alert(`File "${f.name}" melebihi batas ukuran maksimal 2MB.`);
-                invalid = true;
                 return;
             }
-            list.insertAdjacentHTML('beforeend', `<div class="flex items-center gap-2 text-xs text-gray-700 bg-emerald-50/60 px-3 py-2 rounded-xl border border-emerald-200/80"><svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg><span class="truncate font-bold">${f.name}</span><span class="text-[10px] text-gray-400 font-semibold ml-auto shrink-0">(${(f.size/1024/1024).toFixed(2)} MB)</span></div>`);
+            if (!selectedFilesList.some(existing => existing.name === f.name && existing.size === f.size)) {
+                selectedFilesList.push(f);
+            }
         });
 
-        if (invalid) {
-            input.value = '';
-            list.innerHTML = '';
-        }
+        syncFileInputAndPreview();
+    }
+
+    function syncFileInputAndPreview() {
+        const input = document.getElementById('input_bukti_file');
+        const list = document.getElementById('file_preview_list');
+
+        const dt = new DataTransfer();
+        selectedFilesList.forEach(f => dt.items.add(f));
+        input.files = dt.files;
+
+        list.innerHTML = '';
+        selectedFilesList.forEach((f, index) => {
+            const isPdf = f.name.toLowerCase().endsWith('.pdf') || f.type === 'application/pdf';
+            const iconSvg = isPdf 
+                ? `<svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>`
+                : `<svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>`;
+
+            const itemHtml = `
+                <div class="flex items-center justify-between text-xs text-gray-700 bg-emerald-50/70 px-3 py-2 rounded-xl border border-emerald-200/80 shadow-sm transition-all hover:bg-emerald-50">
+                    <div class="flex items-center gap-2 truncate pr-2">
+                        ${iconSvg}
+                        <span class="truncate font-bold text-gray-800">${f.name}</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-[10px] text-gray-400 font-semibold">(${(f.size / (1024 * 1024)).toFixed(2)} MB)</span>
+                        <button type="button" onclick="removeSelectedFile(${index})" class="text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-md p-1 transition-all" title="Hapus file">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+            `;
+            list.insertAdjacentHTML('beforeend', itemHtml);
+        });
+    }
+
+    function removeSelectedFile(index) {
+        selectedFilesList.splice(index, 1);
+        syncFileInputAndPreview();
     }
 
     function openReportModal(kelompok, jadwal, laporans = null) {
         // Reset
         document.getElementById('produksi_fields').innerHTML = '';
-        document.getElementById('file_preview_list').innerHTML = '';
-        document.getElementById('input_bukti_file').value = '';
+        selectedFilesList = [];
+        syncFileInputAndPreview();
         document.getElementById('input_jumlah_stup_awal').value = '';
         document.getElementById('input_jumlah_stup').value = '';
         document.getElementById('input_jumlah_wna').value = '';

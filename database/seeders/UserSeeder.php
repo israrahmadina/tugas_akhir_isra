@@ -73,7 +73,7 @@ class UserSeeder extends Seeder
             Penyuluh::firstOrCreate(
                 ['user_id' => $userPenyuluh->user_id],
                 [
-                    'nip_penyuluh' => '1234567890',
+                    'nip_penyuluh' => '123456789012345678',
                     'kode_penyuluh' => 'P0001',
                     'jabatan'       => 'Penyelia',
                 ]
@@ -97,7 +97,7 @@ class UserSeeder extends Seeder
                 ['user_id' => $userLembaga->user_id],
                 [
                     'lembaga_id'   => 'LBG001',
-                    'nip_penyuluh' => '1234567890',
+                    'nip_penyuluh' => '123456789012345678',
                     'nama_lembaga' => 'Lembaga Hutan Makmur',
                     'kode_lembaga' => 'LBG01',
                     'SK_penetapan' => 'SK.88/KPHL-LBG/2026',
@@ -105,15 +105,15 @@ class UserSeeder extends Seeder
             );
         }
 
-        // 6. Kelompok Usaha
-        $kelompokRole = Role::where('role_name', 'Kelompok Usaha')->first();
+        // 6. Kelompok Binaan
+        $kelompokRole = Role::whereIn('role_name', ['Kelompok Binaan', 'Kelompok Usaha'])->first();
         if ($kelompokRole) {
             $userKelompok = User::firstOrCreate(
                 ['email' => 'kelompok@pelaporan.com'],
                 [
                     'user_id'  => 'USR006',
                     'role_id'  => $kelompokRole->role_id,
-                    'nama'     => 'Ketua Kelompok Usaha',
+                    'nama'     => 'Ketua Kelompok Binaan',
                     'password' => Hash::make('password'),
                 ]
             );
@@ -146,7 +146,7 @@ class UserSeeder extends Seeder
                     'nama_usaha'        => 'KUPS Hutan Makmur Sejahtera',
                     'jenis_kelompok_binaan' => 'KPS (Kelompok Perhutanan Sosial)',
                     'skema'             => 'HD/HN',
-                    'nip_penyuluh'      => '1234567890',
+                    'nip_penyuluh'      => '123456789012345678',
                     'lembaga_id'        => 'LBG001',
                     'legalitas_perizinan' => 'Izin Hak Pengelolaan Hutan Desa',
                     'alamat_lengkap'    => 'Jl. Raya Lembaga No. 12, Padang',

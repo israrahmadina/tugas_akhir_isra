@@ -23,6 +23,7 @@ class DashboardControllerTest extends TestCase
     public function test_guest_cannot_access_kelompok_dashboard()
     {
         $response = $this->get('/dashboard');
+        $response->assertStatus(302);
         $response->assertRedirect('/login');
     }
 

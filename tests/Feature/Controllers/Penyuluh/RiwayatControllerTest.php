@@ -24,6 +24,7 @@ class RiwayatControllerTest extends TestCase
     public function test_guest_cannot_access_penyuluh_riwayat()
     {
         $response = $this->get('/penyuluh/riwayat');
+        $response->assertStatus(302);
         $response->assertRedirect('/login');
     }
 

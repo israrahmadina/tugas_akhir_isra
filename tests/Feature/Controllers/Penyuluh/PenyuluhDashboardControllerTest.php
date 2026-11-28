@@ -23,6 +23,7 @@ class PenyuluhDashboardControllerTest extends TestCase
     public function test_guest_cannot_access_penyuluh_dashboard()
     {
         $response = $this->get('/penyuluh/dashboard');
+        $response->assertStatus(302);
         $response->assertRedirect('/login');
     }
 

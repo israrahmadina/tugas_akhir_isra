@@ -284,7 +284,7 @@ class JadwalSeksiController extends Controller
      */
     private function getTargetKelompokUsers(bool $isSemua, array $kelompokIds): \Illuminate\Support\Collection
     {
-        $role = Role::where('role_name', 'Kelompok Usaha')->first();
+        $role = Role::whereIn('role_name', ['Kelompok Binaan', 'Kelompok Usaha'])->first();
         if (!$role) return collect();
 
         if ($isSemua) {

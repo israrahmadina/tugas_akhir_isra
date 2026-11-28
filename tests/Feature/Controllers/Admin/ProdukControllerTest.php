@@ -38,6 +38,7 @@ class ProdukControllerTest extends TestCase
             $response = $this->actingAs($admin)->post(route('produk.store'), [
                 'nama_produk' => '',
             ]);
+            $response->assertStatus(302);
             $response->assertSessionHasErrors('nama_produk');
         } else {
             $this->assertTrue(true);

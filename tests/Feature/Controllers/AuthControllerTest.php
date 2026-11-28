@@ -25,6 +25,7 @@ class AuthControllerTest extends TestCase
             'password' => 'password_salah',
         ]);
 
+        $response->assertStatus(302);
         $response->assertSessionHasErrors('email');
         $this->assertGuest();
     }
@@ -33,6 +34,7 @@ class AuthControllerTest extends TestCase
     {
         $response = $this->post('/register', []);
 
+        $response->assertStatus(302);
         $response->assertSessionHasErrors([
             'nama', 'email', 'password', 'nama_usaha', 'jenis_kelompok_binaan'
         ]);
@@ -43,10 +45,33 @@ class AuthControllerTest extends TestCase
         $user = User::first();
         if ($user) {
             $response = $this->actingAs($user)->post('/logout');
+            $response->assertStatus(302);
             $response->assertRedirect('/login');
             $this->assertGuest();
         } else {
             $this->assertTrue(true);
         }
     }
+
+    public function test_tamu_tanpa_login_tidak_bisa_mengakses_halaman_pelaporan()
+    {
+        $response = $this->get(route('pelaporan.index'));
+
+        $response->assertStatus(302);
+        $response->assertRedirect('/login');
+        $this->assertGuest();
+    }
+
+    public function test_kelompok_binaan_dapat_mengakses_index_pelaporan()
+    {
+        $role = Role::whereIn('role_name', ['Kelompok Binaan', 'Kelompok Usaha'])->first()
+            ?? Role::create(['role_id' => 'R_KEL_' . rand(10, 99), 'role_name' => 'Kelompok Binaan']);
+
+        $user = User::factory()->create(['role_id' => $role->role_id]);
+
+        $response = $this->actingAs($user)->get(route('pelaporan.index'));
+
+        $response->assertStatus(200);
+    }
 }
+

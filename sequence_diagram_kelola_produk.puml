@@ -1,0 +1,118 @@
+@startuml SequenceDiagram_KelolaProduk
+mainframe **sd kelola produk**
+
+' =======================================================
+' GAYA VISUAL PERSIS SEPERTI GAMBAR ACUAN (sd logout & sd register)
+' =======================================================
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam defaultFontColor #000000
+
+skinparam ArrowColor #2D3748
+skinparam ArrowFontColor #000000
+skinparam ArrowFontSize 11
+
+skinparam LifeLineBorderColor #5C6479
+skinparam LifeLineBackgroundColor #FFFFFF
+
+skinparam ParticipantBorderColor #5C6479
+skinparam ParticipantBackgroundColor #ECECFF
+skinparam ParticipantFontColor #000000
+skinparam ParticipantFontSize 11
+
+skinparam ActorBorderColor #5C6479
+skinparam ActorBackgroundColor #ECECFF
+skinparam ActorFontColor #000000
+skinparam ActorFontSize 11
+
+skinparam GroupBorderColor #5C6479
+skinparam GroupHeaderFontColor #000000
+skinparam GroupFontColor #000000
+skinparam GroupBackgroundColor transparent
+
+' Definisi Partisipan (BCE / Robustness Analysis)
+actor "Admin" as actor #ECECFF
+boundary "halaman dashboard" as dashboard #ECECFF
+control "ProdukController" as controller #ECECFF
+entity "KategoriProduk" as kategori #ECECFF
+entity "Produk" as produk #ECECFF
+entity "SubProduk" as subproduk #ECECFF
+boundary "halaman kelola produk" as view_produk #ECECFF
+
+' Aktivasi awal Actor
+activate actor
+
+' -------------------------------------------------------
+' TAHAP 1: REQUEST & MENAMPILKAN DATA PRODUK (INDEX)
+' -------------------------------------------------------
+actor -> dashboard : klik menu kelola produk()
+activate dashboard
+
+dashboard -> controller : req data produk()
+deactivate dashboard
+activate controller
+
+controller -> produk : get data produk()
+activate produk
+produk -> controller : respon data produk()
+deactivate produk
+
+controller -> kategori : get data kategori()
+activate kategori
+kategori -> controller : respon data kategori()
+deactivate kategori
+
+controller -> view_produk : menampilkan halaman kelola produk()
+activate view_produk
+deactivate controller
+deactivate view_produk
+
+' -------------------------------------------------------
+' TAHAP 2: ALTERNATIF PROSES KELOLA DATA (SIMPAN / GAGAL)
+' -------------------------------------------------------
+alt kelola produk berhasil
+    actor -> view_produk : isi form produk & submit()
+    activate view_produk
+    
+    view_produk -> controller : kirim data produk()
+    activate controller
+    
+    controller -> produk : verifikasi & simpan data produk()
+    activate produk
+    produk -> controller : respon produk tersimpan()
+    deactivate produk
+    
+    controller -> subproduk : simpan data sub produk()
+    activate subproduk
+    subproduk -> controller : respon sub produk tersimpan()
+    deactivate subproduk
+    
+    controller -> view_produk : menampilkan notifikasi sukses()
+    deactivate controller
+    
+    view_produk -> actor : menampilkan pesan produk berhasil disimpan()
+    deactivate view_produk
+
+else kelola produk gagal
+    actor -> view_produk : isi form produk & submit()
+    activate view_produk
+    
+    view_produk -> controller : kirim data produk()
+    activate controller
+    
+    controller -> produk : verifikasi nama produk()
+    activate produk
+    produk -> controller : respon nama duplikat / invalid()
+    deactivate produk
+    
+    controller -> view_produk : menampilkan pesan error()
+    deactivate controller
+    
+    view_produk -> actor : menampilkan pesan nama produk sudah terdaftar()
+    deactivate view_produk
+end
+
+deactivate actor
+
+@enduml

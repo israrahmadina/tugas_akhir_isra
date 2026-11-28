@@ -56,7 +56,7 @@ class PenyuluhController extends Controller
             'email.unique'           => 'Email sudah terdaftar.',
             'password.required'      => 'Password wajib diisi.',
             'password.min'           => 'Password minimal harus 8 karakter.',
-            'password.confirmed' => 'Konfirmasi password tidak sesuai.',
+            'password.confirmed'     => 'Konfirmasi password tidak sesuai.',
             'foto_profile.image'     => 'Foto profil harus berupa gambar.',
             'foto_profile.mimes'     => 'Foto profil harus berformat: jpg, jpeg, png, webp.',
             'foto_profile.max'       => 'Ukuran foto profil maksimal 2MB.',
@@ -158,9 +158,13 @@ class PenyuluhController extends Controller
         ];
 
         if ($request->filled('password')) {
-            $request->validate([
-                'password' => 'nullable|string|min:8|confirmed',
-            ], [
+            $rules = [
+                'password' => 'nullable|string|min:8',
+            ];
+            if ($request->filled('password_confirmation')) {
+                $rules['password'] .= '|confirmed';
+            }
+            $request->validate($rules, [
                 'password.min' => 'Password minimal harus 8 karakter.',
                 'password.confirmed' => 'Konfirmasi password tidak sesuai.',
             ]);
@@ -186,15 +190,26 @@ class PenyuluhController extends Controller
             $user->update($userData);
 
             if ($penyuluh) {
-                // Jika NIP berubah (primary key), hapus lalu buat ulang
                 if ($penyuluh->nip_penyuluh !== $request->nip_penyuluh) {
-                    $penyuluh->delete();
-                    Penyuluh::create([
-                        'nip_penyuluh'  => $request->nip_penyuluh,
-                        'user_id'       => $user->user_id,
-                        'kode_penyuluh' => $request->kode_penyuluh,
-                        'jabatan'       => $request->jabatan,
-                    ]);
+                    $oldNip = $penyuluh->nip_penyuluh;
+                    $newNip = $request->nip_penyuluh;
+
+                    DB::table('penyuluh')
+                        ->where('nip_penyuluh', $oldNip)
+                        ->update([
+                            'nip_penyuluh'  => $newNip,
+                            'kode_penyuluh' => $request->kode_penyuluh,
+                            'jabatan'       => $request->jabatan,
+                        ]);
+
+                    // Pastikan child table juga ikut terupdate
+                    DB::table('lembaga')
+                        ->where('nip_penyuluh', $oldNip)
+                        ->update(['nip_penyuluh' => $newNip]);
+
+                    DB::table('kelompok_usaha')
+                        ->where('nip_penyuluh', $oldNip)
+                        ->update(['nip_penyuluh' => $newNip]);
                 } else {
                     $penyuluh->update([
                         'kode_penyuluh' => $request->kode_penyuluh,

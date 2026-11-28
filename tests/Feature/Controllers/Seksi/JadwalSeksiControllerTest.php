@@ -23,6 +23,7 @@ class JadwalSeksiControllerTest extends TestCase
     public function test_guest_cannot_access_seksi_jadwal()
     {
         $response = $this->get('/seksi/jadwal');
+        $response->assertStatus(302);
         $response->assertRedirect('/login');
     }
 
@@ -42,6 +43,7 @@ class JadwalSeksiControllerTest extends TestCase
         $user = $this->getSeksiUser();
         if ($user) {
             $response = $this->actingAs($user)->post('/seksi/jadwal', []);
+            $response->assertStatus(302);
             $response->assertSessionHasErrors(['is_semua', 'tanggal_mulai', 'tanggal_selesai']);
         } else {
             $this->assertTrue(true);
@@ -57,6 +59,7 @@ class JadwalSeksiControllerTest extends TestCase
                 'tanggal_mulai' => '2026-10-10',
                 'tanggal_selesai' => '2026-10-01',
             ]);
+            $response->assertStatus(302);
             $response->assertSessionHasErrors('tanggal_selesai');
         } else {
             $this->assertTrue(true);

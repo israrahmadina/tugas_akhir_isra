@@ -21,6 +21,7 @@ return new class extends Migration
             $table->foreign('nip_penyuluh')
                   ->references('nip_penyuluh')
                   ->on('penyuluh')
+                  ->cascadeOnUpdate()
                   ->onDelete('set null');
 
             $table->string('lembaga_id', 10)->nullable();

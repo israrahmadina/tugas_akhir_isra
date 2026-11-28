@@ -93,22 +93,22 @@
                         <span class="text-sm font-medium tracking-wide">Penyuluh</span>
                     </a>
 
-                    <!-- Lembaga -->
-                    <a href="{{ route('lembaga.index') }}" 
-                       class="flex items-center gap-3 pl-11 pr-4 py-2.5 rounded-lg transition-all duration-200 {{ request()->is('admin/lembaga*') ? 'bg-[#4F6F52] text-white shadow-lg' : 'hover:bg-white/5 text-white/70 hover:text-white' }}">
-                        <span class="text-sm font-medium tracking-wide">Kelompok Perhutanan Sosial</span>
-                    </a>
-
-                    <!-- Kelompok Usaha -->
-                    <a href="{{ route('kelompok.index') }}" 
-                       class="flex items-center gap-3 pl-11 pr-4 py-2.5 rounded-lg transition-all duration-200 {{ request()->is('admin/kelompok*') ? 'bg-[#4F6F52] text-white shadow-lg' : 'hover:bg-white/5 text-white/70 hover:text-white' }}">
-                        <span class="text-sm font-medium tracking-wide">KUPS/KTH</span>
-                    </a>
-
                     <!-- Seksi -->
                     <a href="{{ route('seksi.index') }}" 
                        class="flex items-center gap-3 pl-11 pr-4 py-2.5 rounded-lg transition-all duration-200 {{ request()->is('admin/seksi*') ? 'bg-[#4F6F52] text-white shadow-lg' : 'hover:bg-white/5 text-white/70 hover:text-white' }}">
                         <span class="text-sm font-medium tracking-wide">Seksi</span>
+                    </a>
+
+                    <!-- Lembaga -->
+                    <a href="{{ route('lembaga.index') }}" 
+                       class="flex items-center gap-3 pl-11 pr-4 py-2.5 rounded-lg transition-all duration-200 {{ request()->is('admin/lembaga*') ? 'bg-[#4F6F52] text-white shadow-lg' : 'hover:bg-white/5 text-white/70 hover:text-white' }}">
+                        <span class="text-sm font-medium tracking-wide">Lembaga</span>
+                    </a>
+
+                    <!-- Kelompok Binaan -->
+                    <a href="{{ route('kelompok.index') }}" 
+                       class="flex items-center gap-3 pl-11 pr-4 py-2.5 rounded-lg transition-all duration-200 {{ request()->is('admin/kelompok*') ? 'bg-[#4F6F52] text-white shadow-lg' : 'hover:bg-white/5 text-white/70 hover:text-white' }}">
+                        <span class="text-sm font-medium tracking-wide">Kelompok Binaan</span>
                     </a>
                 </div>
             @endif

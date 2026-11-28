@@ -98,7 +98,7 @@
                             @if($role === 'Penyuluh') bg-blue-50 text-blue-600 border border-blue-100
                             @elseif($role === 'Kelompok Binaan' || $role === 'Kelompok Usaha') bg-[#4F6F52]/10 text-[#4F6F52] border border-[#4F6F52]/20
                             @else bg-gray-100 text-gray-500 border border-gray-200 @endif">
-                            {{ $role }}
+                            {{ $role === 'Kelompok Usaha' ? 'Kelompok Binaan' : $role }}
                         </span>
                     </div>
 

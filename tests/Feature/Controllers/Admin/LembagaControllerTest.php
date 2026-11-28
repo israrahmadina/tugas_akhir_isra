@@ -23,6 +23,7 @@ class LembagaControllerTest extends TestCase
     public function test_guest_cannot_access_lembaga_index()
     {
         $response = $this->get(route('lembaga.index'));
+        $response->assertStatus(302);
         $response->assertRedirect('/login');
     }
 
@@ -42,6 +43,7 @@ class LembagaControllerTest extends TestCase
         $admin = $this->getAdminUser();
         if ($admin) {
             $response = $this->actingAs($admin)->post(route('lembaga.store'), []);
+            $response->assertStatus(302);
             $response->assertSessionHasErrors(['nama_lembaga', 'kode_lembaga', 'nip_penyuluh', 'SK_penetapan']);
         } else {
             $this->assertTrue(true);

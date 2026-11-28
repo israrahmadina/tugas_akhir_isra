@@ -65,7 +65,7 @@
                 <div class="min-w-0 flex-1">
                     <p class="text-xs font-bold text-white truncate" title="{{ $user->nama }}">{{ $user->nama }}</p>
                     <span class="inline-flex mt-0.5 px-1.5 py-0.2 bg-[#4F6F52]/20 text-[#D6BD98] text-[8px] font-black uppercase rounded tracking-wider border border-[#4F6F52]/30">
-                        {{ $user->role->role_name }}
+                        Kelompok Binaan
                     </span>
                     @php
                         $kelompokUsaha = $user->kelompokUsaha;

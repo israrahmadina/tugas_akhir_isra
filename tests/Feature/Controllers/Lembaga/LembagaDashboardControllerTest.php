@@ -23,6 +23,7 @@ class LembagaDashboardControllerTest extends TestCase
     public function test_guest_cannot_access_lembaga_dashboard()
     {
         $response = $this->get('/lembaga/dashboard');
+        $response->assertStatus(302);
         $response->assertRedirect('/login');
     }
 

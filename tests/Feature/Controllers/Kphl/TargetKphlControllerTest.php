@@ -23,6 +23,7 @@ class TargetKphlControllerTest extends TestCase
     public function test_guest_cannot_access_kphl_target_index()
     {
         $response = $this->get('/kphl/target');
+        $response->assertStatus(302);
         $response->assertRedirect('/login');
     }
 

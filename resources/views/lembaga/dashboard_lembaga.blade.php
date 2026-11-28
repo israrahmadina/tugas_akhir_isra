@@ -216,7 +216,7 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h3 class="text-sm font-black text-gray-800 uppercase tracking-widest" id="chartMainTitle">Grafik Analisis Produksi</h3>
-                    <p class="text-[10px] text-gray-400 mt-0.5" id="chartSubTitle">Visualisasi data produksi, jumlah stup, dan tingkat kunjungan wisatawan kelompok usaha binaan yang terverifikasi</p>
+                    <p class="text-[10px] text-gray-400 mt-0.5" id="chartSubTitle">Visualisasi data produksi, jumlah stup, dan tingkat kunjungan wisatawan kelompok binaan yang terverifikasi</p>
                 </div>
             </div>
             

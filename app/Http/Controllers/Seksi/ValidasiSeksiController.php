@@ -48,11 +48,14 @@ class ValidasiSeksiController extends Controller
         $groupedPelaporans = $filteredReports->groupBy(function($item) {
             return $item->kelompok_id . '-' . $item->jadwal_id;
         })->map(function($items) {
+            $first = $items->first();
+            $stupAwal = $items->pluck('jumlah_stup_awal')->filter(fn($v) => !is_null($v))->first();
             return [
-                'laporan_id' => $items->first()->laporan_id,
-                'kelompokUsaha' => $items->first()->kelompokUsaha,
-                'jadwal' => $items->first()->jadwal,
-                'jumlah_stup' => $items->first()->jumlah_stup,
+                'laporan_id' => $first->laporan_id,
+                'kelompokUsaha' => $first->kelompokUsaha,
+                'jadwal' => $first->jadwal,
+                'jumlah_stup_awal' => $stupAwal,
+                'jumlah_stup' => $first->jumlah_stup,
                 'jumlah_wna' => $items->first()->jumlah_wna,
                 'jumlah_wni' => $items->first()->jumlah_wni,
                 'buktis' => $items->first()->buktis,

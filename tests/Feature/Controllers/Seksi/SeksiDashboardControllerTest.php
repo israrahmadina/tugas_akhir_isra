@@ -23,6 +23,7 @@ class SeksiDashboardControllerTest extends TestCase
     public function test_guest_cannot_access_seksi_dashboard()
     {
         $response = $this->get('/seksi/dashboard');
+        $response->assertStatus(302);
         $response->assertRedirect('/login');
     }
 

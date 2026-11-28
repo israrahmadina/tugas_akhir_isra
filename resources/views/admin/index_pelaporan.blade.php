@@ -158,22 +158,44 @@
 
         <!-- Modal Body -->
         <form action="{{ route('admin.download') }}" method="GET" class="p-6 space-y-4">
-            <!-- Jenis Laporan -->
+            <!-- Jenis Laporan Dropdown -->
             <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Jenis Laporan</label>
-                <div class="space-y-2 text-xs font-semibold text-gray-700 bg-gray-50/80 p-3.5 rounded-2xl border border-gray-200/80">
-                    <label class="flex items-center gap-2.5 cursor-pointer">
-                        <input type="radio" name="jenis_laporan" value="all" checked onclick="toggleAdminKelompokModal(false)" class="w-4 h-4 text-[#3B6D11] focus:ring-[#3B6D11]">
-                        <span>Rekap Seluruh Kelompok Usaha</span>
-                    </label>
-                    <label class="flex items-center gap-2.5 cursor-pointer">
-                        <input type="radio" name="jenis_laporan" value="per_kelompok" onclick="toggleAdminKelompokModal(true)" class="w-4 h-4 text-[#3B6D11] focus:ring-[#3B6D11]">
-                        <span>Laporan Per Kelompok Usaha</span>
-                    </label>
-                </div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Jenis Laporan</label>
+                <select name="jenis_laporan" id="adminJenisLaporanSelect" onchange="toggleAdminJenisLaporanModal(this.value)" class="w-full px-3.5 py-2.5 text-xs font-semibold border border-gray-200 rounded-xl focus:outline-none focus:border-[#3B6D11] text-gray-700 bg-white shadow-sm">
+                    <option value="per_kelompok" selected>Rekapan Laporan Kelompok</option>
+                    <option value="per_produk">Rekapan Produk</option>
+                </select>
             </div>
 
-            <!-- Tahun Pelaporan -->
+            <!-- Kelompok Binaan Container (Tampil jika Laporan Per Kelompok) -->
+            <div id="adminDlKelompokContainer" class="space-y-1.5 transition-all duration-300">
+                <div class="flex items-center justify-between">
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Kelompok Binaan</label>
+                    <span class="text-[10px] text-gray-400 font-semibold">(Pilih Kelompok)</span>
+                </div>
+                <select id="adminDlKelompokSelect" name="kelompok_id" class="w-full px-3.5 py-2.5 text-xs font-semibold border border-gray-200 rounded-xl focus:outline-none focus:border-[#3B6D11] text-gray-700 bg-white shadow-sm">
+                    <option value="all">Semua Kelompok Binaan</option>
+                    @foreach($kelompokUsahas as $kelompok)
+                        <option value="{{ $kelompok->kelompok_id }}">{{ $kelompok->nama_usaha }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <!-- Produk Container (Tampil jika Laporan Per Produk) -->
+            <div id="adminDlProdukContainer" class="hidden space-y-1.5 transition-all duration-300">
+                <div class="flex items-center justify-between">
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Produk</label>
+                    <span class="text-[10px] text-gray-400 font-semibold">(Pilih Produk)</span>
+                </div>
+                <select id="adminDlProdukSelect" disabled class="w-full px-3.5 py-2.5 text-xs font-semibold border border-gray-200 rounded-xl focus:outline-none focus:border-[#3B6D11] text-gray-700 bg-white shadow-sm">
+                    <option value="all">Semua Produk</option>
+                    @foreach($produks as $produk)
+                        <option value="{{ $produk->produk_id }}">{{ $produk->nama_produk }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <!-- Tahun Pelaporan (Di akhir) -->
             <div>
                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Tahun Pelaporan</label>
                 <select name="tahun" class="w-full px-3.5 py-2.5 text-xs font-semibold border border-gray-200 rounded-xl focus:outline-none focus:border-[#3B6D11] text-gray-700 bg-white shadow-sm">
@@ -181,34 +203,6 @@
                     <option value="{{ date('Y') }}" selected>{{ date('Y') }}</option>
                     <option value="{{ date('Y') - 1 }}">{{ date('Y') - 1 }}</option>
                     <option value="{{ date('Y') - 2 }}">{{ date('Y') - 2 }}</option>
-                </select>
-            </div>
-
-            <!-- Kelompok Usaha (Tampil jika memilih Per Kelompok Usaha) -->
-            <div id="adminDlKelompokContainer" class="hidden space-y-1.5 transition-all duration-300">
-                <div class="flex items-center justify-between">
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Kelompok Usaha</label>
-                    <span class="text-[10px] text-gray-400 font-semibold">(Pilih Kelompok)</span>
-                </div>
-                <select id="adminDlKelompokSelect" disabled class="w-full px-3.5 py-2.5 text-xs font-semibold border border-gray-200 rounded-xl focus:outline-none focus:border-[#3B6D11] text-gray-700 bg-white shadow-sm">
-                    <option value="" disabled selected>Pilih Kelompok Usaha</option>
-                    @foreach($kelompokUsahas as $kelompok)
-                        <option value="{{ $kelompok->kelompok_id }}">{{ $kelompok->nama_usaha }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Default hidden input for kelompok_id when Rekap selected -->
-            <input type="hidden" id="adminDlKelompokHidden" name="kelompok_id" value="all">
-
-            <!-- Filter Produk (Opsional) -->
-            <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Produk <span class="text-[10px] font-normal text-gray-400">(Opsional)</span></label>
-                <select name="produk_id" class="w-full px-3.5 py-2.5 text-xs font-semibold border border-gray-200 rounded-xl focus:outline-none focus:border-[#3B6D11] text-gray-700 bg-white shadow-sm">
-                    <option value="all">Semua Produk</option>
-                    @foreach($produks as $produk)
-                        <option value="{{ $produk->produk_id }}">{{ $produk->nama_produk }}</option>
-                    @endforeach
                 </select>
             </div>
 
@@ -416,21 +410,28 @@
         modal.classList.add('hidden');
     }
 
-    function toggleAdminKelompokModal(isPerKelompok) {
-        const container = document.getElementById('adminDlKelompokContainer');
-        const select = document.getElementById('adminDlKelompokSelect');
-        const hiddenInput = document.getElementById('adminDlKelompokHidden');
+    function toggleAdminJenisLaporanModal(jenis) {
+        const kelContainer = document.getElementById('adminDlKelompokContainer');
+        const kelSelect = document.getElementById('adminDlKelompokSelect');
+        const prodContainer = document.getElementById('adminDlProdukContainer');
+        const prodSelect = document.getElementById('adminDlProdukSelect');
 
-        if (isPerKelompok) {
-            container.classList.remove('hidden');
-            select.removeAttribute('disabled');
-            select.setAttribute('name', 'kelompok_id');
-            if (hiddenInput) hiddenInput.setAttribute('disabled', 'disabled');
+        if (jenis === 'per_produk') {
+            kelContainer.classList.add('hidden');
+            kelSelect.setAttribute('disabled', 'disabled');
+            kelSelect.removeAttribute('name');
+
+            prodContainer.classList.remove('hidden');
+            prodSelect.removeAttribute('disabled');
+            prodSelect.setAttribute('name', 'produk_id');
         } else {
-            container.classList.add('hidden');
-            select.setAttribute('disabled', 'disabled');
-            select.removeAttribute('name');
-            if (hiddenInput) hiddenInput.removeAttribute('disabled');
+            prodContainer.classList.add('hidden');
+            prodSelect.setAttribute('disabled', 'disabled');
+            prodSelect.removeAttribute('name');
+
+            kelContainer.classList.remove('hidden');
+            kelSelect.removeAttribute('disabled');
+            kelSelect.setAttribute('name', 'kelompok_id');
         }
     }
 </script>

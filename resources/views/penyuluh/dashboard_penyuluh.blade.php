@@ -254,15 +254,12 @@
                     <span class="w-4 h-4 rounded bg-gradient-to-t from-[#1F3D2B] to-[#4F6F52] inline-block shadow-sm"></span>
                     <span class="text-gray-700 font-bold">Total Produksi Produk</span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <span class="w-4 h-4 rounded bg-slate-300 inline-block shadow-sm"></span>
-                    <span class="text-gray-600 font-bold">% Produksi Terrealisasi</span>
-                </div>
-                <span class="text-[11px] text-gray-400 font-normal italic ml-auto">(Untuk produk tanpa target, hanya total produksi ditampilkan)</span>
+                <span class="text-[11px] text-gray-400 font-normal italic ml-auto">(Klik batang grafik untuk melihat detail produksi)</span>
             </div>
 
             <!-- Custom Chart Representation with Y-Axis (Jumlah Produksi) -->
             @php
+                $laporanPerProdukValid = collect($laporanPerProduk)->filter(fn($p) => (float)$p->total_produksi > 0);
                 // Hitung skala maksimum Y-Axis dinamis berdasarkan nilai produksi tertinggi riil
                 $maxValData = (float)$maxJumlah;
                 if ($maxValData <= 0) {
@@ -287,7 +284,7 @@
                 <!-- Y-Axis Title & Labels (Flush tightly against left chart border) -->
                 <div class="flex items-center shrink-0">
                     <div class="w-6 flex items-center justify-center">
-                        <span class="text-[9px] font-extrabold text-gray-500 uppercase tracking-widest -rotate-90 whitespace-nowrap origin-center">Jumlah Produksi (Absolute)</span>
+                        <span class="text-[9px] font-extrabold text-gray-500 uppercase tracking-widest -rotate-90 whitespace-nowrap origin-center">JUMLAH PRODUKSI</span>
                     </div>
                     <div class="flex flex-col justify-between text-[11px] font-bold text-gray-500 h-80 py-0 text-right pr-1.5 min-w-[28px]">
                         <span>{{ number_format($ceilMax, 0, ',', '.') }}</span>
@@ -313,7 +310,7 @@
                         
                         <!-- Bars Container (Aligned closely from Left) -->
                         <div class="relative z-10 h-full flex items-end justify-start gap-8 pl-2 pr-4">
-                            @forelse($laporanPerProduk as $prodStat)
+                            @forelse($laporanPerProdukValid as $prodStat)
                                 @php
                                     $prodVal = (float)$prodStat->total_produksi;
                                     $targetVal = (float)$prodStat->total_target;
@@ -324,21 +321,13 @@
                                     $prodHeightPercent = min(($prodVal / ($ceilMax ?: 1)) * 100, 100);
                                     $targetHeightPercent = $hasTarget ? min(($targetVal / ($ceilMax ?: 1)) * 100, 100) : 0;
                                 @endphp
-                            <div class="flex items-end justify-center gap-3 h-full cursor-pointer group shrink-0"
-                                 onclick="showRincianProdukModal({{ json_encode($prodStat->nama_produk) }}, {{ json_encode($prodStat->satuan) }}, {{ json_encode(number_format($prodVal, 0, ',', '.')) }}, {{ json_encode($prodStat->rincian_kelompok ?? []) }})">
+                            <div class="flex items-end justify-center h-full cursor-pointer group shrink-0"
+                                 onclick="showRincianProdukModal({{ json_encode($prodStat->nama_produk) }}, {{ json_encode($prodStat->satuan) }}, {{ json_encode(number_format($prodVal, 0, ',', '.')) }}, {{ json_encode($prodStat->rincian_kelompok ?? []) }}, {{ json_encode($hasTarget) }}, {{ json_encode($hasTarget ? number_format($targetVal, 0, ',', '.') : '0') }}, {{ json_encode($hasTarget ? $persentase : 0) }})">
                                 <!-- Green Bar: Total Produksi (Rounded Top Corners & Soft Gradient) -->
                                 <div style="height: {{ max($prodHeightPercent, 5) }}%" class="w-16 rounded-t-2xl bg-gradient-to-t from-[#1F3D2B] via-[#355438] to-[#4F6F52] hover:from-[#4F6F52] hover:to-[#688D65] transition-all cursor-pointer shadow-md flex flex-col items-center justify-center p-1.5 text-center group-hover:brightness-110">
                                     <span class="text-white text-[13px] font-black leading-none drop-shadow">{{ number_format($prodVal, 0, ',', '.') }}</span>
                                     <span class="text-white/80 text-[9px] font-bold uppercase mt-1">{{ $prodStat->satuan }}</span>
                                 </div>
-
-                                <!-- Gray Bar: Target/Realisasi -->
-                                @if($hasTarget)
-                                <div style="height: {{ max($targetHeightPercent, 5) }}%" class="w-16 rounded-t-2xl bg-gradient-to-t from-slate-400 to-slate-300 hover:from-slate-500 hover:to-slate-400 transition-all cursor-pointer shadow-sm flex flex-col items-center justify-center p-1.5 text-center group-hover:brightness-110" title="Target: {{ number_format($targetVal, 0, ',', '.') }} {{ $prodStat->satuan }} (Realisasi: {{ $persentase }}%)">
-                                    <span class="text-slate-800 text-[13px] font-black leading-none">{{ $persentase }}%</span>
-                                    <span class="text-slate-600 text-[9px] font-bold uppercase mt-1">Target</span>
-                                </div>
-                                @endif
                             </div>
                             @empty
                             <div class="flex flex-col items-center justify-center text-gray-400 text-xs py-24 w-full gap-2">
@@ -353,17 +342,19 @@
 
                     <!-- X-Axis Labels (Aligned closely from Left matching bars) -->
                     <div class="flex items-center justify-start gap-8 pl-2 pr-4 pt-3 pb-1">
-                        @foreach($laporanPerProduk as $prodStat)
+                        @foreach($laporanPerProdukValid as $prodStat)
                         @php
                             $hasTargetLabel = ($prodStat->indikator_pelaporan === 'target') && ((float)$prodStat->total_target > 0);
-                            $labelWidthClass = $hasTargetLabel ? 'w-[140px]' : 'w-16';
+                            $targetValLabel = (float)$prodStat->total_target;
+                            $prodValLabel = (float)$prodStat->total_produksi;
+                            $persentaseLabel = $hasTargetLabel ? round(($prodValLabel / $targetValLabel) * 100, 1) : 0;
                         @endphp
-                        <div class="{{ $labelWidthClass }} shrink-0 text-center cursor-pointer group"
-                             onclick="showRincianProdukModal({{ json_encode($prodStat->nama_produk) }}, {{ json_encode($prodStat->satuan) }}, {{ json_encode(number_format((float)$prodStat->total_produksi, 0, ',', '.')) }}, {{ json_encode($prodStat->rincian_kelompok ?? []) }})">
+                        <div class="w-16 shrink-0 text-center cursor-pointer group"
+                             onclick="showRincianProdukModal({{ json_encode($prodStat->nama_produk) }}, {{ json_encode($prodStat->satuan) }}, {{ json_encode(number_format($prodValLabel, 0, ',', '.')) }}, {{ json_encode($prodStat->rincian_kelompok ?? []) }}, {{ json_encode($hasTargetLabel) }}, {{ json_encode($hasTargetLabel ? number_format($targetValLabel, 0, ',', '.') : '0') }}, {{ json_encode($hasTargetLabel ? $persentaseLabel : 0) }})">
                             <span class="block text-xs font-black text-gray-800 tracking-tight leading-tight group-hover:text-[#4F6F52]" title="{{ $prodStat->nama_produk }}">
                                 {{ $prodStat->nama_produk }}
                             </span>
-                            <span class="block text-[10px] font-bold text-gray-400 uppercase mt-0.5">
+                            <span class="block text-[9px] font-bold text-gray-400 uppercase mt-0.5">
                                 ({{ $prodStat->satuan }})
                             </span>
                         </div>
@@ -379,7 +370,7 @@
             <div>
                 <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
                     <div>
-                        <span class="text-[10px] font-black uppercase tracking-widest text-[#4F6F52]">Detail Komoditas</span>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-[#4F6F52]">Detail Produksi</span>
                         <h2 id="sideRincianTitle" class="text-base font-bold text-[#1A3636] mt-0.5">
                             Rincian Produksi
                         </h2>
@@ -397,9 +388,9 @@
                         </svg>
                     </div>
                     <div>
-                        <p class="text-xs font-bold text-gray-700">Pilih Komoditas pada Grafik</p>
+                        <p class="text-xs font-bold text-gray-700">Pilih Produk pada Grafik</p>
                         <p class="text-[11px] text-gray-400 mt-1 max-w-[200px] leading-relaxed">
-                            Klik salah satu batang diagram komoditas di samping untuk melihat rincian per kelompok binaan.
+                            Klik salah satu batang diagram produk di samping untuk melihat rincian produksi per kelompok binaan.
                         </p>
                     </div>
                 </div>
@@ -414,6 +405,15 @@
                         </div>
                         <div class="w-8 h-8 rounded-xl bg-[#4F6F52] text-white flex items-center justify-center">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 1312-9 9 9 0 0118 0z" /></svg>
+                        </div>
+                    </div>
+
+                    <!-- Target Info (shown only if product has target) -->
+                    <div id="sideRincianTargetInfo" class="hidden bg-amber-50/80 border border-amber-200/70 rounded-2xl p-3.5">
+                        <p class="text-[9px] font-extrabold text-amber-800 uppercase tracking-wider">Target & Capaian</p>
+                        <div class="flex items-center justify-between mt-1">
+                            <span class="text-sm font-bold text-gray-700">Target: <span id="sideRincianTargetVal" class="text-[#1A3636] font-black">-</span></span>
+                            <span id="sideRincianPersentase" class="text-sm font-black text-[#4F6F52] bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200/50">0%</span>
                         </div>
                     </div>
 
@@ -791,18 +791,30 @@ function showToastNotification(message) {
 }
 
 // Function to populate Side Panel Rincian Produksi per Kelompok on bar click
-function showRincianProdukModal(namaProduk, satuan, totalProduksi, listKelompok) {
+function showRincianProdukModal(namaProduk, satuan, totalProduksi, listKelompok, hasTarget, targetVal, persentase) {
     const emptyState = document.getElementById('sideRincianEmpty');
     const contentState = document.getElementById('sideRincianContent');
     const titleEl = document.getElementById('sideRincianTitle');
     const badgeEl = document.getElementById('sideRincianTotalBadge');
     const totalTextEl = document.getElementById('sideRincianTotalText');
     const body = document.getElementById('sideRincianBody');
+    const targetInfoEl = document.getElementById('sideRincianTargetInfo');
+    const targetValEl = document.getElementById('sideRincianTargetVal');
+    const persentaseEl = document.getElementById('sideRincianPersentase');
 
     // Update Header & Badge
     titleEl.textContent = 'Rincian: ' + namaProduk;
     badgeEl.textContent = satuan;
     totalTextEl.textContent = totalProduksi + ' ' + satuan;
+
+    // Show/hide target info
+    if (hasTarget && targetInfoEl) {
+        targetInfoEl.classList.remove('hidden');
+        if (targetValEl) targetValEl.textContent = targetVal + ' ' + satuan;
+        if (persentaseEl) persentaseEl.textContent = persentase + '%';
+    } else if (targetInfoEl) {
+        targetInfoEl.classList.add('hidden');
+    }
 
     // Build Table Body
     body.innerHTML = '';

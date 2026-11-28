@@ -23,6 +23,7 @@ class KphlControllerTest extends TestCase
     public function test_guest_cannot_access_kphl_index()
     {
         $response = $this->get(route('kphl.index'));
+        $response->assertStatus(302);
         $response->assertRedirect('/login');
     }
 
@@ -42,6 +43,7 @@ class KphlControllerTest extends TestCase
         $admin = $this->getAdminUser();
         if ($admin) {
             $response = $this->actingAs($admin)->post(route('kphl.store'), []);
+            $response->assertStatus(302);
             $response->assertSessionHasErrors(['nama', 'email', 'password']);
         } else {
             $this->assertTrue(true);

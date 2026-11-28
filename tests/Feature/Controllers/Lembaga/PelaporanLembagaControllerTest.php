@@ -23,6 +23,7 @@ class PelaporanLembagaControllerTest extends TestCase
     public function test_guest_cannot_access_pelaporan_lembaga()
     {
         $response = $this->get('/lembaga/pelaporan');
+        $response->assertStatus(302);
         $response->assertRedirect('/login');
     }
 
@@ -42,6 +43,7 @@ class PelaporanLembagaControllerTest extends TestCase
         $user = $this->getLembagaUser();
         if ($user && $user->lembaga) {
             $response = $this->actingAs($user)->post(route('lembaga.pelaporan.store'), []);
+            $response->assertStatus(302);
             $response->assertSessionHasErrors(['kelompok_id', 'jadwal_id', 'jumlah_produksi']);
         } else {
             $this->assertTrue(true);

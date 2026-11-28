@@ -113,10 +113,14 @@
                     <td class="py-3 px-4 border border-gray-200/60 text-gray-500">{{ $user->jabatan ?? 'Seksi Pelaporan' }}</td>
                     <td class="py-3 px-4 border border-gray-200/60 text-gray-400">{{ $user->created_at ? $user->created_at->format('d M, Y') : '-' }}</td>
                     <td class="py-3 px-4 border border-gray-200/60">
-                        <div class="flex justify-center gap-3">
+                        <div class="flex justify-center gap-2">
                             <button onclick="openDetailModal({{ json_encode($user) }})"
                                class="w-9 h-9 flex items-center justify-center text-gray-500 bg-gray-50 hover:bg-gray-500 hover:text-white rounded-xl transition-all duration-300 shadow-sm" title="Lihat Detail">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                            <button onclick="openEditModal({{ json_encode($user) }})"
+                               class="w-9 h-9 flex items-center justify-center text-amber-600 bg-amber-50 hover:bg-amber-500 hover:text-white rounded-xl transition-all duration-300 shadow-sm border border-amber-200/60" title="Edit Data">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                             </button>
                             <button onclick="openDeleteModal('{{ $user->user_id }}', '{{ $user->nama }}')"
                                class="w-9 h-9 flex items-center justify-center text-red-600 bg-red-50 hover:bg-red-600 hover:text-white rounded-xl transition-all duration-300 shadow-sm" title="Hapus Data">
@@ -211,19 +215,23 @@
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
         </div>
-        <form action="{{ route('seksi.store') }}" method="POST" class="p-8 space-y-5">
+        <form action="{{ route('seksi.store') }}" method="POST" class="p-8 space-y-5" autocomplete="off">
             @csrf
+            <!-- Dummy inputs to prevent browser password manager autofill -->
+            <input type="text" class="hidden" name="prevent_autofill_email" tabindex="-1" autocomplete="off" />
+            <input type="password" class="hidden" name="prevent_autofill_password" tabindex="-1" autocomplete="off" />
+
             <div>
                 <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Nama Lengkap</label>
-                <input type="text" name="nama" required placeholder="Masukkan nama petugas" class="w-full px-5 py-3 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-4 focus:ring-[#4F6F52]/10 focus:border-[#4F6F52] outline-none transition-all placeholder:text-gray-300">
+                <input type="text" name="nama" required placeholder="Masukkan nama petugas" autocomplete="off" class="w-full px-5 py-3 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-4 focus:ring-[#4F6F52]/10 focus:border-[#4F6F52] outline-none transition-all placeholder:text-gray-300">
             </div>
             <div>
                 <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Email Address</label>
-                <input type="email" name="email" required placeholder="email@contoh.com" class="w-full px-5 py-3 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-4 focus:ring-[#4F6F52]/10 focus:border-[#4F6F52] outline-none transition-all placeholder:text-gray-300">
+                <input type="email" name="email" required autocomplete="new-email" placeholder="email@contoh.com" class="w-full px-5 py-3 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-4 focus:ring-[#4F6F52]/10 focus:border-[#4F6F52] outline-none transition-all placeholder:text-gray-300">
             </div>
             <div>
                 <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Password</label>
-                <input type="password" name="password" required placeholder="••••••••" class="w-full px-5 py-3 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-4 focus:ring-[#4F6F52]/10 focus:border-[#4F6F52] outline-none transition-all placeholder:text-gray-300">
+                <input type="password" name="password" required autocomplete="new-password" placeholder="••••••••" class="w-full px-5 py-3 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-4 focus:ring-[#4F6F52]/10 focus:border-[#4F6F52] outline-none transition-all placeholder:text-gray-300">
             </div>
             <div class="pt-4 flex gap-3">
                 <button type="button" onclick="closeModal('modalTambah')" class="flex-1 px-6 py-3 border border-gray-300 text-gray-500 font-bold rounded-2xl hover:bg-gray-50 transition-all">Batal</button>

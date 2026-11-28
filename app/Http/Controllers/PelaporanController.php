@@ -132,6 +132,7 @@ class PelaporanController extends Controller
         }
 
         DB::beginTransaction();
+
         try {
             $paths = [];
             if ($request->hasFile('bukti_file')) {
@@ -414,24 +415,33 @@ class PelaporanController extends Controller
             });
         }
 
-        if ($request->filled('kelompok_id') && $request->kelompok_id !== 'all') {
-            $query->where('kelompok_id', $request->kelompok_id);
-        }
+        $jenisLaporanMode = $request->input('jenis_laporan', 'per_kelompok');
 
-        if ($request->filled('produk_id') && $request->produk_id !== 'all') {
-            $query->whereHas('subProduk', function($q) use ($request) {
-                $q->where('produk_id', $request->produk_id);
-            });
+        if ($jenisLaporanMode === 'per_produk') {
+            if ($request->filled('produk_id') && $request->produk_id !== 'all') {
+                $query->whereHas('subProduk', function($q) use ($request) {
+                    $q->where('produk_id', $request->produk_id);
+                });
+            }
+        } else {
+            // Default per_kelompok
+            if ($request->filled('kelompok_id') && $request->kelompok_id !== 'all') {
+                $query->where('kelompok_id', $request->kelompok_id);
+            }
         }
 
         $laporans = $query->orderBy('created_at', 'desc')->get();
 
-        // 1. Determine Rekapitulasi Mode (Semua Kelompok = Rekapitulasi)
-        $isRekapitulasi = (!$request->filled('kelompok_id') || $request->kelompok_id === 'all');
+        // 1. Determine Rekapitulasi Mode
+        if ($jenisLaporanMode === 'per_produk') {
+            $isRekapitulasi = false;
+        } else {
+            $isRekapitulasi = (!$request->filled('kelompok_id') || $request->kelompok_id === 'all');
+        }
 
         // 2. Determine Product Mode (madu, wisata, produksi, campuran)
         $jenisProdukMode = 'campuran';
-        if ($request->filled('produk_id') && $request->produk_id !== 'all') {
+        if ($jenisLaporanMode === 'per_produk' && $request->filled('produk_id') && $request->produk_id !== 'all') {
             $produkObj = \App\Models\Produk::find($request->produk_id);
             if ($produkObj) {
                 $nama = strtolower($produkObj->nama_produk ?? '');
@@ -508,7 +518,7 @@ class PelaporanController extends Controller
         }
 
         $kelompokUsahaName = 'Semua Kelompok Usaha';
-        if ($request->filled('kelompok_id') && $request->kelompok_id !== 'all') {
+        if ($jenisLaporanMode === 'per_kelompok' && $request->filled('kelompok_id') && $request->kelompok_id !== 'all') {
             $kelompok = KelompokUsaha::find($request->kelompok_id);
             if ($kelompok) {
                 $kelompokUsahaName = $kelompok->nama_usaha;
@@ -516,7 +526,7 @@ class PelaporanController extends Controller
         }
 
         $produkName = 'Semua Produk';
-        if ($request->filled('produk_id') && $request->produk_id !== 'all') {
+        if ($jenisLaporanMode === 'per_produk' && $request->filled('produk_id') && $request->produk_id !== 'all') {
             $produk = \App\Models\Produk::find($request->produk_id);
             if ($produk) {
                 $produkName = $produk->nama_produk;
@@ -533,22 +543,29 @@ class PelaporanController extends Controller
             $logoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath));
         }
 
-        $judulLaporan = $isRekapitulasi
-            ? 'LAPORAN REKAPITULASI PRODUKSI HASIL HUTAN'
-            : 'LAPORAN REALISASI PRODUKSI HASIL HUTAN';
+        if ($jenisLaporanMode === 'per_produk') {
+            $judulLaporan = 'LAPORAN PRODUKSI PER PRODUK HASIL HUTAN';
+        } else {
+            $judulLaporan = $isRekapitulasi
+                ? 'LAPORAN REKAPITULASI PRODUKSI HASIL HUTAN'
+                : 'LAPORAN REALISASI PRODUKSI HASIL HUTAN';
+        }
 
         $logoUrl = asset('images/logo-sumbar.png');
+        $logoFilePath = file_exists($logoPath) ? 'file:///' . str_replace('\\', '/', $logoPath) : '';
 
         $meta = [
-            'judul_laporan'     => $judulLaporan,
-            'periode'           => $periode,
-            'kelompok_usaha'    => $kelompokUsahaName,
-            'produk'            => $produkName,
-            'tanggal_cetak'     => $tanggalCetak,
-            'logo_base64'       => $logoBase64,
-            'logo_url'          => $logoUrl,
-            'is_rekapitulasi'   => $isRekapitulasi,
-            'jenis_produk_mode' => $jenisProdukMode,
+            'judul_laporan'       => $judulLaporan,
+            'periode'             => $periode,
+            'kelompok_usaha'      => $kelompokUsahaName,
+            'produk'              => $produkName,
+            'tanggal_cetak'       => $tanggalCetak,
+            'logo_base64'         => $logoBase64,
+            'logo_url'            => $logoUrl,
+            'logo_file_path'      => $logoFilePath,
+            'is_rekapitulasi'     => $isRekapitulasi,
+            'jenis_produk_mode'   => $jenisProdukMode,
+            'jenis_laporan_mode'  => $jenisLaporanMode,
         ];
 
         // Build Rekapitulasi Data if in Rekapitulasi mode
@@ -601,11 +618,35 @@ class PelaporanController extends Controller
             }
         }
 
+        $logoRawBase64 = file_exists($logoPath) ? base64_encode(file_get_contents($logoPath)) : '';
+        $meta['logo_cid'] = $logoRawBase64 ? 'cid:logo_sumbar' : '';
+
         $filename = ($isRekapitulasi ? "laporan_rekapitulasi_kups_" : "laporan_realisasi_produksi_kups_") . date('Ymd_His') . ".xls";
 
-        $htmlContent = "\xEF\xBB\xBF" . view('kphl.export_excel', compact('laporans', 'rekapData', 'meta'))->render();
+        $htmlContent = view('kphl.export_excel', compact('laporans', 'rekapData', 'meta'))->render();
 
-        return response($htmlContent, 200)
+        if ($logoRawBase64) {
+            $boundary = "----=_NextPart_" . md5(time());
+            $mhtml = "MIME-Version: 1.0\r\n";
+            $mhtml .= "Content-Type: multipart/related; boundary=\"$boundary\"\r\n\r\n";
+            $mhtml .= "--$boundary\r\n";
+            $mhtml .= "Content-Type: text/html; charset=\"utf-8\"\r\n";
+            $mhtml .= "Content-Transfer-Encoding: 8bit\r\n\r\n";
+            $mhtml .= $htmlContent . "\r\n\r\n";
+            $mhtml .= "--$boundary\r\n";
+            $mhtml .= "Content-Type: image/png\r\n";
+            $mhtml .= "Content-Transfer-Encoding: base64\r\n";
+            $mhtml .= "Content-ID: <logo_sumbar>\r\n";
+            $mhtml .= "Content-Location: logo-sumbar.png\r\n\r\n";
+            $mhtml .= chunk_split($logoRawBase64) . "\r\n\r\n";
+            $mhtml .= "--$boundary--\r\n";
+
+            $finalOutput = $mhtml;
+        } else {
+            $finalOutput = "\xEF\xBB\xBF" . $htmlContent;
+        }
+
+        return response($finalOutput, 200)
             ->header("Content-Type", "application/vnd.ms-excel; charset=utf-8")
             ->header("Content-Disposition", "attachment; filename=$filename")
             ->header("Pragma", "no-cache")

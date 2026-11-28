@@ -2,13 +2,12 @@
 
 namespace Tests\Unit\Models;
 
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 use App\Models\Produk;
 
 class ProdukUnitTest extends TestCase
 {
-    /** @test */
-    public function menggunakan_stup_mengembalikan_true_jika_indikator_stup()
+    public function test_menggunakan_stup_mengembalikan_true_jika_indikator_stup()
     {
         $produk = new Produk();
         $produk->indikator_pelaporan = 'stup';
@@ -17,8 +16,7 @@ class ProdukUnitTest extends TestCase
         $this->assertFalse($produk->menggunakan_pengunjung);
     }
 
-    /** @test */
-    public function menggunakan_pengunjung_mengembalikan_true_jika_indikator_pengunjung()
+    public function test_menggunakan_pengunjung_mengembalikan_true_jika_indikator_pengunjung()
     {
         $produk = new Produk();
         $produk->indikator_pelaporan = 'pengunjung';
@@ -27,8 +25,7 @@ class ProdukUnitTest extends TestCase
         $this->assertFalse($produk->menggunakan_stup);
     }
 
-    /** @test */
-    public function aturan_pelaporan_sub_produk_sesuai_jenis_pelaporan()
+    public function test_aturan_pelaporan_sub_produk_sesuai_jenis_pelaporan()
     {
         $produk = new Produk();
         $produk->tipe_produk = 'punya_sub_produk';

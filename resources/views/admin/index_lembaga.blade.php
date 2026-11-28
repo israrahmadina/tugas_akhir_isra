@@ -22,13 +22,30 @@
 
 <!-- Search Card -->
 <div class="bg-white rounded-3xl p-6 mb-8 border border-gray-100 shadow-sm transition-all duration-500 hover:shadow-md">
-    <div class="relative max-w-md">
-        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-        </span>
-        <input type="text" id="tableSearch" oninput="filterTable()" placeholder="Cari nama lembaga, SK, kode, penyuluh, NIP..." class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-[#4F6F52] outline-none text-xs text-gray-700 font-semibold shadow-sm transition-all duration-300">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Search Input -->
+        <div class="md:col-span-2 relative">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </span>
+            <input type="text" id="tableSearch" oninput="filterTable()" placeholder="Cari nama lembaga, SK, kode, penyuluh, NIP..." class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-[#4F6F52] outline-none text-xs text-gray-700 font-semibold shadow-sm transition-all duration-300">
+        </div>
+        
+        <!-- Filter Penyuluh -->
+        <div>
+            <select id="filterPenyuluh" onchange="filterTable()" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-[#4F6F52] outline-none text-xs text-gray-600 font-bold cursor-pointer shadow-sm transition-all duration-300">
+                <option value="">Semua Penyuluh</option>
+                @php
+                    $registeredNips = $lembagas->pluck('nip_penyuluh')->filter()->unique();
+                    $filterPenyuluhs = $penyuluhs->filter(fn($p) => $registeredNips->contains($p->nip_penyuluh));
+                @endphp
+                @foreach($filterPenyuluhs as $penyuluh)
+                    <option value="{{ $penyuluh->nip_penyuluh }}">{{ $penyuluh->user->nama ?? 'Penyuluh' }}</option>
+                @endforeach
+            </select>
+        </div>
     </div>
     
     <!-- Info & Reset Row -->
@@ -41,7 +58,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89H18V4" />
             </svg>
-            Reset Pencarian
+            Reset Filter & Sort
         </button>
     </div>
 </div>
@@ -52,68 +69,68 @@
         <table class="w-full text-sm text-left border-collapse border border-gray-200/80 rounded-2xl overflow-hidden shadow-sm">
             <thead>
                 <tr class="bg-gray-50 text-gray-950 font-black uppercase tracking-wider text-[11px]">
-                    <th class="py-3 px-4 border border-gray-200/80">
+                    <th onclick="sortTable(0, true)" class="py-3 px-4 border border-gray-200/80 cursor-pointer hover:bg-gray-100 transition-colors select-none group/th">
                         <div class="flex items-center gap-1.5 justify-start">
                             <span>No</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59-1.41-1.41-3.18 3.17z"/>
+                            <svg data-sort-icon="0" xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-gray-400 group-hover/th:text-gray-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
                             </svg>
                         </div>
                     </th>
 
-                    <th class="py-3 px-4 border border-gray-200/80">
+                    <th onclick="sortTable(1, false)" class="py-3 px-4 border border-gray-200/80 cursor-pointer hover:bg-gray-100 transition-colors select-none group/th">
                         <div class="flex items-center gap-1.5 justify-start">
                             <span>Nama Lembaga</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59-1.41-1.41-3.18 3.17z"/>
+                            <svg data-sort-icon="1" xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-gray-400 group-hover/th:text-gray-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
                             </svg>
                         </div>
                     </th>
-                    <th class="py-3 px-4 border border-gray-200/80">
+                    <th onclick="sortTable(2, false)" class="py-3 px-4 border border-gray-200/80 cursor-pointer hover:bg-gray-100 transition-colors select-none group/th">
                         <div class="flex items-center gap-1.5 justify-start">
                             <span>SK Penetapan</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59-1.41-1.41-3.18 3.17z"/>
+                            <svg data-sort-icon="2" xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-gray-400 group-hover/th:text-gray-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
                             </svg>
                         </div>
                     </th>
-                    <th class="py-3 px-4 border border-gray-200/80">
+                    <th onclick="sortTable(3, false)" class="py-3 px-4 border border-gray-200/80 cursor-pointer hover:bg-gray-100 transition-colors select-none group/th">
                         <div class="flex items-center gap-1.5 justify-start">
                             <span>Email Akun</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59-1.41-1.41-3.18 3.17z"/>
+                            <svg data-sort-icon="3" xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-gray-400 group-hover/th:text-gray-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
                             </svg>
                         </div>
                     </th>
-                    <th class="py-3 px-4 border border-gray-200/80">
+                    <th onclick="sortTable(4, false)" class="py-3 px-4 border border-gray-200/80 cursor-pointer hover:bg-gray-100 transition-colors select-none group/th">
                         <div class="flex items-center gap-1.5 justify-start">
                             <span>Kode</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59-1.41-1.41-3.18 3.17z"/>
+                            <svg data-sort-icon="4" xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-gray-400 group-hover/th:text-gray-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
                             </svg>
                         </div>
                     </th>
-                    <th class="py-3 px-4 border border-gray-200/80">
+                    <th onclick="sortTable(5, false)" class="py-3 px-4 border border-gray-200/80 cursor-pointer hover:bg-gray-100 transition-colors select-none group/th">
                         <div class="flex items-center gap-1.5 justify-start">
-                            <span>Penyuluh Pembina</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59-1.41-1.41-3.18 3.17z"/>
+                            <span>Penyuluh</span>
+                            <svg data-sort-icon="5" xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-gray-400 group-hover/th:text-gray-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
                             </svg>
                         </div>
                     </th>
-                    <th class="py-3 px-4 border border-gray-200/80">
+                    <th onclick="sortTable(6, false)" class="py-3 px-4 border border-gray-200/80 cursor-pointer hover:bg-gray-100 transition-colors select-none group/th">
                         <div class="flex items-center gap-1.5 justify-start">
                             <span>NIP Penyuluh</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59-1.41-1.41-3.18 3.17z"/>
+                            <svg data-sort-icon="6" xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-gray-400 group-hover/th:text-gray-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
                             </svg>
                         </div>
                     </th>
-                    <th class="py-3 px-4 border border-gray-200/80 text-center">
+                    <th onclick="sortTable(7, true)" class="py-3 px-4 border border-gray-200/80 cursor-pointer hover:bg-gray-100 transition-colors select-none text-center group/th">
                         <div class="flex items-center gap-1.5 justify-center">
                             <span>Jumlah Kelompok</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59-1.41-1.41-3.18 3.17z"/>
+                            <svg data-sort-icon="7" xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-gray-400 group-hover/th:text-gray-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
                             </svg>
                         </div>
                     </th>
@@ -123,6 +140,7 @@
             <tbody class="divide-y divide-gray-100">
                 @forelse($lembagas as $index => $lembaga)
                 <tr class="hover:bg-gray-50/80 transition-all duration-300 group table-row-data"
+                    data-nip-penyuluh="{{ $lembaga->nip_penyuluh ?? '' }}"
                     data-search-text="{{ strtolower($lembaga->nama_lembaga ?? '') }} {{ strtolower($lembaga->SK_penetapan ?? '') }} {{ strtolower($lembaga->kode_lembaga ?? '') }} {{ strtolower($lembaga->user?->email ?? '') }} {{ strtolower($lembaga->penyuluh?->user?->nama ?? '') }} {{ strtolower($lembaga->nip_penyuluh ?? '') }}">
                     <td class="py-3 px-4 border border-gray-200/60 text-gray-400 font-medium text-row-index" data-original-index="{{ $index }}">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</td>
 
@@ -151,10 +169,14 @@
                         {{ $lembaga->kelompokUsahas->count() }}
                     </td>
                     <td class="py-3 px-4 border border-gray-200/60">
-                        <div class="flex justify-center gap-3">
+                        <div class="flex justify-center gap-2">
                             <button onclick="openDetailModal({{ json_encode($lembaga) }}, {{ json_encode($lembaga->penyuluh) }})"
                                class="w-9 h-9 flex items-center justify-center text-gray-500 bg-gray-50 hover:bg-gray-500 hover:text-white rounded-xl transition-all duration-300 shadow-sm" title="Lihat Detail">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                            <button onclick="openEditModal({{ json_encode($lembaga) }})"
+                               class="w-9 h-9 flex items-center justify-center text-amber-600 bg-amber-50 hover:bg-amber-500 hover:text-white rounded-xl transition-all duration-300 shadow-sm border border-amber-200/60" title="Edit Data">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                             </button>
                             <button onclick="openDeleteModal('{{ $lembaga->lembaga_id }}', '{{ $lembaga->nama_lembaga }}')"
                                class="w-9 h-9 flex items-center justify-center text-red-600 bg-red-50 hover:bg-red-600 hover:text-white rounded-xl transition-all duration-300 shadow-sm" title="Hapus Data">
@@ -283,50 +305,42 @@
 
 <!-- Modal Detail -->
 <div id="modalDetail" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4 bg-black/30 backdrop-blur-[2.5px]" style="-webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px);">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0 modal-content">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0 modal-content">
         <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
             <h3 class="font-bold text-[#1A3636]">Detail Lembaga</h3>
             <button onclick="closeModal('modalDetail')" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-200 transition-colors text-gray-400">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
         </div>
-        <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div class="p-6 space-y-4">
             <!-- Icon -->
-            <div class="flex justify-center mb-2">
-                <div class="w-16 h-16 bg-[#4F6F52]/10 rounded-2xl flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-[#4F6F52]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <div class="flex justify-center mb-1">
+                <div class="w-14 h-14 bg-[#4F6F52]/10 rounded-2xl flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-[#4F6F52]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Z" />
                     </svg>
                 </div>
             </div>
-            <div class="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                    <p class="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400">ID Lembaga</p>
-                    <p id="detail_lembaga_id" class="font-bold text-gray-800 mt-0.5 font-mono"></p>
-                </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div>
                     <p class="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400">Kode Lembaga</p>
                     <p id="detail_kode_lembaga" class="font-medium text-gray-700 mt-0.5"></p>
                 </div>
-                <div class="col-span-2">
-                    <p class="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400">Nama Lembaga</p>
-                    <p id="detail_nama_lembaga" class="font-bold text-gray-800 mt-0.5"></p>
-                </div>
-                <div class="col-span-2">
+                <div>
                     <p class="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400">SK Penetapan</p>
                     <p id="detail_SK_penetapan" class="font-medium text-gray-700 mt-0.5"></p>
                 </div>
-                <div class="col-span-2">
+                <div class="col-span-1 sm:col-span-2">
+                    <p class="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400">Nama Lembaga</p>
+                    <p id="detail_nama_lembaga" class="font-bold text-gray-800 mt-0.5"></p>
+                </div>
+                <div>
                     <p class="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400">Nama Pengelola / Penanggung Jawab</p>
                     <p id="detail_nama_pengelola" class="font-bold text-gray-800 mt-0.5"></p>
                 </div>
                 <div>
                     <p class="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400">Email Akun</p>
                     <p id="detail_email" class="font-medium text-gray-700 mt-0.5"></p>
-                </div>
-                <div>
-                    <p class="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400">No. Handphone</p>
-                    <p id="detail_contact_person" class="font-medium text-gray-700 mt-0.5 font-mono"></p>
                 </div>
                 <div>
                     <p class="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400">Penyuluh Pembina</p>
@@ -338,16 +352,16 @@
                 </div>
             </div>
             
-            <div id="detail_kelompok_list_wrap" class="mt-4 pt-4 border-t border-gray-100">
-                <p class="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400 mb-2">Kelompok Usaha Binaan</p>
-                <ul id="detail_kelompok_list" class="max-h-[150px] overflow-y-auto space-y-1.5 pr-1"></ul>
+            <div id="detail_kelompok_list_wrap" class="mt-3 pt-3 border-t border-gray-100">
+                <p class="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400 mb-1.5">Kelompok Binaan</p>
+                <ul id="detail_kelompok_list" class="max-h-[120px] overflow-y-auto space-y-1 pr-1"></ul>
             </div>
 
             <div class="flex gap-3 pt-2 justify-end">
                 <button type="button" onclick="closeModal('modalDetail')"
-                    class="flex-1 px-6 py-3 border-2 border-red-500 text-red-500 font-bold rounded-2xl hover:bg-red-50 transition-all text-xs">Tutup</button>
+                    class="flex-1 px-6 py-2.5 border-2 border-red-500 text-red-500 font-bold rounded-2xl hover:bg-red-50 transition-all text-xs">Tutup</button>
                 <button type="button" onclick="closeModal('modalDetail'); openEditModal(window.detailLembaga);"
-                    class="flex-1 px-6 py-3 bg-[#4F6F52] text-white font-bold rounded-2xl hover:bg-[#1A3636] transition-all shadow-lg shadow-[#4F6F52]/20 text-xs">Edit Data</button>
+                    class="flex-1 px-6 py-2.5 bg-[#4F6F52] text-white font-bold rounded-2xl hover:bg-[#1A3636] transition-all shadow-lg shadow-[#4F6F52]/20 text-xs">Edit Data</button>
             </div>
         </div>
     </div>
@@ -521,7 +535,6 @@
 
     function openDetailModal(lembaga, penyuluh) {
         window.detailLembaga = lembaga;
-        document.getElementById('detail_lembaga_id').innerText   = lembaga.lembaga_id;
         document.getElementById('detail_nama_lembaga').innerText = lembaga.nama_lembaga;
         document.getElementById('detail_SK_penetapan').innerText = lembaga.SK_penetapan ?? '-';
         document.getElementById('detail_kode_lembaga').innerText = lembaga.kode_lembaga;
@@ -531,7 +544,6 @@
         // Informasi Akun
         document.getElementById('detail_nama_pengelola').innerText = lembaga.user?.nama ?? '-';
         document.getElementById('detail_email').innerText          = lembaga.user?.email ?? '-';
-        document.getElementById('detail_contact_person').innerText  = lembaga.user?.contact_person ?? '-';
 
         // Render kelompok usahas list
         const kelompokList = document.getElementById('detail_kelompok_list');
@@ -551,7 +563,7 @@
         } else {
             const li = document.createElement('li');
             li.className = 'text-xs text-gray-400 italic py-1';
-            li.innerText = 'Tidak ada kelompok usaha yang dikelola';
+            li.innerText = 'Tidak ada kelompok binaan yang dikelola';
             kelompokList.appendChild(li);
         }
 
@@ -599,16 +611,24 @@
         });
     });
 
+    // --- SEARCH, FILTER & SORT LOGIC ---
+    let sortDirections = {};
+    const totalRowsCount = document.querySelectorAll('.table-row-data').length;
+
     function filterTable() {
         const searchInput = document.getElementById('tableSearch').value.toLowerCase().trim();
+        const selectedNip = document.getElementById('filterPenyuluh').value;
         const rows = document.querySelectorAll('.table-row-data');
         let visibleCount = 0;
 
         rows.forEach(row => {
             const searchText = row.getAttribute('data-search-text') || '';
-            const matchesSearch = !searchInput || searchText.includes(searchInput);
+            const nipPenyuluh = row.getAttribute('data-nip-penyuluh') || '';
 
-            if (matchesSearch) {
+            const matchesSearch = !searchInput || searchText.includes(searchInput);
+            const matchesPenyuluh = !selectedNip || nipPenyuluh === selectedNip;
+
+            if (matchesSearch && matchesPenyuluh) {
                 row.classList.remove('hidden');
                 visibleCount++;
             } else {
@@ -631,7 +651,7 @@
         const emptyRow = document.querySelector('.empty-row-fallback');
         const noMatchesRow = document.getElementById('noMatchesRow');
         
-        if (visibleCount === 0) {
+        if (visibleCount === 0 && totalRowsCount > 0) {
             if (noMatchesRow) noMatchesRow.classList.remove('hidden');
             if (emptyRow) emptyRow.classList.add('hidden');
         } else {
@@ -642,16 +662,100 @@
         // Update filtered count info
         const info = document.getElementById('filteredCountInfo');
         if (info) {
-            if (searchInput) {
-                info.innerText = `Menampilkan ${visibleCount} dari ${rows.length} lembaga`;
+            if (visibleCount === totalRowsCount) {
+                info.innerText = `Menampilkan semua data (${totalRowsCount} lembaga)`;
             } else {
-                info.innerText = `Menampilkan semua data (${rows.length} lembaga)`;
+                info.innerText = `Menampilkan ${visibleCount} dari ${totalRowsCount} lembaga`;
             }
         }
     }
 
+    function getCellValue(row, colIndex) {
+        const cell = row.cells[colIndex];
+        if (!cell) return '';
+
+        if (colIndex === 1) { // Nama Lembaga
+            const btn = cell.querySelector('button');
+            if (btn) return btn.innerText.trim();
+        }
+        return cell.innerText.trim();
+    }
+
+    function sortTable(colIndex, isNumeric = false) {
+        const tbody = document.querySelector('table tbody');
+        const rows = Array.from(tbody.querySelectorAll('.table-row-data'));
+        
+        // Toggle direction
+        const currentDir = sortDirections[colIndex] === 'asc' ? 'desc' : 'asc';
+        sortDirections[colIndex] = currentDir;
+
+        // Reset icon styling for all column headers
+        document.querySelectorAll('[data-sort-icon]').forEach((svg, idx) => {
+            if (idx === colIndex) {
+                svg.classList.remove('text-gray-400');
+                svg.classList.add('text-[#4F6F52]');
+                svg.setAttribute('viewBox', '0 0 24 24');
+                if (currentDir === 'asc') {
+                    svg.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />';
+                } else {
+                    svg.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />';
+                }
+            } else {
+                svg.classList.remove('text-[#4F6F52]');
+                svg.classList.add('text-gray-400');
+                svg.setAttribute('viewBox', '0 0 24 24');
+                svg.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />';
+            }
+        });
+
+        rows.sort((rowA, rowB) => {
+            const valA = getCellValue(rowA, colIndex);
+            const valB = getCellValue(rowB, colIndex);
+
+            if (isNumeric) {
+                const numA = parseFloat(valA.replace(/[^0-9.-]+/g, '')) || 0;
+                const numB = parseFloat(valB.replace(/[^0-9.-]+/g, '')) || 0;
+                return currentDir === 'asc' ? numA - numB : numB - numA;
+            } else {
+                return currentDir === 'asc'
+                    ? valA.localeCompare(valB, undefined, {numeric: true, sensitivity: 'base'})
+                    : valB.localeCompare(valA, undefined, {numeric: true, sensitivity: 'base'});
+            }
+        });
+
+        const noMatchesRow = document.getElementById('noMatchesRow');
+        rows.forEach(row => {
+            tbody.insertBefore(row, noMatchesRow);
+        });
+
+        filterTable();
+    }
+
     function resetSearch() {
         document.getElementById('tableSearch').value = '';
+        document.getElementById('filterPenyuluh').value = '';
+        sortDirections = {};
+
+        document.querySelectorAll('[data-sort-icon]').forEach(svg => {
+            svg.classList.remove('text-[#4F6F52]');
+            svg.classList.add('text-gray-400');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />';
+        });
+
+        const tbody = document.querySelector('table tbody');
+        const rows = Array.from(tbody.querySelectorAll('.table-row-data'));
+        rows.sort((a, b) => {
+            const indexA = parseInt(a.querySelector('.text-row-index').getAttribute('data-original-index') || 0);
+            const indexB = parseInt(b.querySelector('.text-row-index').getAttribute('data-original-index') || 0);
+            return indexA - indexB;
+        });
+
+        const noMatchesRow = document.getElementById('noMatchesRow');
+        rows.forEach(row => {
+            tbody.insertBefore(row, noMatchesRow);
+        });
+
         filterTable();
     }
 </script>

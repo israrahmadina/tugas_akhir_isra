@@ -230,21 +230,17 @@
             </form>
         </div>
 
-        <!-- Legend & Subtitle Info -->
-        <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-gray-600 mb-6 bg-gray-50/70 p-3 rounded-xl border border-gray-100/80">
+        <!-- Legend Info -->
+        <div class="flex items-center gap-4 text-xs font-semibold text-gray-600 mb-6 bg-gray-50/70 p-3 rounded-xl border border-gray-100/80">
             <div class="flex items-center gap-2">
                 <span class="w-4 h-4 rounded bg-gradient-to-t from-[#1F3D2B] to-[#4F6F52] inline-block shadow-sm"></span>
                 <span class="text-gray-700 font-bold">Total Produksi Tervalidasi</span>
             </div>
-            <div class="flex items-center gap-2">
-                <span class="w-4 h-4 rounded bg-slate-300 inline-block shadow-sm"></span>
-                <span class="text-gray-600 font-bold">% Produksi Terrealisasi</span>
-            </div>
-            <span class="text-[11px] text-gray-400 font-normal italic ml-auto">(Untuk produk tanpa target, hanya total produksi ditampilkan)</span>
         </div>
 
         <!-- Custom Chart Representation with Y-Axis -->
         @php
+            $laporanPerProdukValid = collect($laporanPerProduk)->filter(fn($p) => (float)$p->total_produksi > 0);
             $maxValData = (float)$maxJumlah;
             if ($maxValData <= 0) {
                 $ceilMax = 40;
@@ -267,7 +263,7 @@
             <!-- Y-Axis Title & Labels -->
             <div class="flex items-center shrink-0">
                 <div class="w-6 flex items-center justify-center">
-                    <span class="text-[9px] font-extrabold text-gray-500 uppercase tracking-widest -rotate-90 whitespace-nowrap origin-center">Jumlah Produksi (Absolute)</span>
+                    <span class="text-[9px] font-extrabold text-gray-500 uppercase tracking-widest -rotate-90 whitespace-nowrap origin-center">JUMLAH PRODUKSI</span>
                 </div>
                 <div class="flex flex-col justify-between text-[11px] font-bold text-gray-500 h-80 py-0 text-right pr-1.5 min-w-[28px]">
                     <span>{{ number_format($ceilMax, 0, ',', '.') }}</span>
@@ -293,41 +289,26 @@
                     
                     <!-- Bars Container -->
                     <div class="relative z-10 h-full flex items-end justify-start gap-8 pl-2 pr-4">
-                        @forelse($laporanPerProduk as $prodStat)
+                        @forelse($laporanPerProdukValid as $prodStat)
                             @php
                                 $prodVal = (float)$prodStat->total_produksi;
-                                $targetVal = (float)$prodStat->total_target;
-                                $hasTarget = ($prodStat->indikator_pelaporan === 'target') && $targetVal > 0;
-                                $pct = $hasTarget ? round(($prodVal / $targetVal) * 100, 1) : 0;
-
                                 $prodH = $ceilMax > 0 ? min(100, ($prodVal / $ceilMax) * 100) : 0;
-                                $targetH = $hasTarget && $ceilMax > 0 ? min(100, ($targetVal / $ceilMax) * 100) : 0;
-
                                 $satuanRaw = $prodStat->satuan ?? 'SATUAN';
-                                $satuanLabel = (strtolower($satuanRaw) === 'm3') ? 'm³' : strtoupper($satuanRaw);
+                                $satuanLabel = (strtolower($satuanRaw) === 'm3') ? 'M³' : strtoupper($satuanRaw);
                             @endphp
 
-                            <!-- Bar Group Item -->
-                            <div class="flex flex-col items-center group/bar cursor-pointer select-none shrink-0"
+                            <!-- Bar Group Item (Single Production Bar) -->
+                            <div class="flex flex-col items-center group/bar cursor-pointer select-none shrink-0 w-12"
                                  onclick="showRincianKomoditas({{ json_encode($prodStat) }})"
                                  title="Klik untuk melihat rincian {{ $prodStat->nama_produk }}">
                                 
-                                <div class="flex items-end gap-1.5 h-full">
+                                <div class="flex items-end h-full w-full justify-center">
                                     <!-- Bar 1: Total Produksi -->
                                     <div class="w-11 bg-gradient-to-t from-[#1F3D2B] via-[#2D5238] to-[#4F6F52] rounded-t-xl transition-all duration-300 group-hover/bar:brightness-110 flex flex-col justify-between items-center py-2 text-white shadow-sm border-t border-x border-[#4F6F52]/40"
                                          style="height: {{ max($prodH, 12) }}%;">
                                         <span class="text-xs font-black drop-shadow-sm">{{ number_format($prodVal, 0, ',', '.') }}</span>
                                         <span class="text-[8px] font-extrabold uppercase opacity-90 tracking-wider leading-none">{{ $satuanLabel }}</span>
                                     </div>
-
-                                    <!-- Bar 2: % Realisasi (Jika Ada Target) -->
-                                    @if($hasTarget)
-                                        <div class="w-11 bg-slate-300 border-t border-x border-slate-400/50 rounded-t-xl transition-all duration-300 group-hover/bar:bg-slate-400/80 flex flex-col justify-center items-center py-2 text-slate-800 shadow-sm"
-                                             style="height: {{ max($targetH, 12) }}%;">
-                                            <span class="text-xs font-black leading-tight">{{ $pct }}%</span>
-                                            <span class="text-[8px] font-black uppercase tracking-wider text-slate-600">TARGET</span>
-                                        </div>
-                                    @endif
                                 </div>
                             </div>
                         @empty
@@ -343,13 +324,12 @@
 
                 <!-- X-Axis Labels (Aligned exactly under bars) -->
                 <div class="flex items-start justify-start gap-8 pl-2 pr-4 pt-2 min-h-[3rem]">
-                    @foreach($laporanPerProduk as $prodStat)
+                    @foreach($laporanPerProdukValid as $prodStat)
                         @php
-                            $hasTarget = ($prodStat->indikator_pelaporan === 'target') && ((float)$prodStat->total_target > 0);
                             $satuanRaw = $prodStat->satuan ?? 'SATUAN';
-                            $satuanLabel = (strtolower($satuanRaw) === 'm3') ? 'm³' : strtoupper($satuanRaw);
+                            $satuanLabel = (strtolower($satuanRaw) === 'm3') ? 'M³' : strtoupper($satuanRaw);
                         @endphp
-                        <div class="{{ $hasTarget ? 'w-[5.75rem]' : 'w-11' }} text-center shrink-0"
+                        <div class="w-12 text-center shrink-0"
                              onclick="showRincianKomoditas({{ json_encode($prodStat) }})">
                             <span class="text-xs font-black text-[#1A3636] block leading-tight hover:text-[#4F6F52] cursor-pointer transition-colors">
                                 {{ strtolower($prodStat->nama_produk) }}
@@ -370,9 +350,9 @@
         <div>
             <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
                 <div>
-                    <span class="text-[10px] font-black uppercase tracking-widest text-[#4F6F52]">DETAIL KOMODITAS</span>
+                    <span class="text-[10px] font-black uppercase tracking-widest text-[#4F6F52]">DETAIL PRODUKSI PRODUK</span>
                     <h2 id="sideRincianTitle" class="text-base font-bold text-[#1A3636] mt-0.5">
-                        Rincian Produksi
+                        Detail Produksi Produk
                     </h2>
                 </div>
                 <span id="sideRincianTotalBadge" class="text-xs font-black text-white bg-[#4F6F52] px-2.5 py-1 rounded-xl shadow-sm">
@@ -398,26 +378,26 @@
             <!-- Content Body (Hidden by default until clicked) -->
             <div id="sideRincianContent" class="hidden space-y-4">
                 <!-- Total Card -->
-                <div class="bg-emerald-50/80 border border-emerald-200/70 rounded-2xl p-3.5 flex items-center justify-between">
+                <div class="bg-emerald-50/80 border border-emerald-200/70 rounded-2xl p-4 flex items-center justify-between relative shadow-sm">
                     <div>
-                        <p class="text-[9px] font-extrabold text-emerald-800 uppercase tracking-wider">Total Akumulasi</p>
-                        <h4 id="sideRincianTotalText" class="text-xl font-black text-[#1A3636] mt-0.5">0</h4>
+                        <p id="sideRincianTotalLabel" class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider">TOTAL AKUMULASI PRODUKSI</p>
+                        <h4 id="sideRincianTotalText" class="text-2xl font-black text-[#1A3636] mt-0.5">0</h4>
+                        <div id="sideRincianStupInfo" class="hidden mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-100/90 border border-emerald-300/80 px-3 py-1.5 rounded-full w-fit">
+                            <span>🐝 Total Stup Terdaftar: <span id="sideRincianStupVal" class="font-black">0 Stup</span></span>
+                        </div>
                     </div>
-                    <div class="w-8 h-8 rounded-xl bg-[#4F6F52] text-white flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13l4 4L19 7" /></svg>
+                    <div class="w-8 h-8 rounded-full bg-[#4F6F52] text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
                     </div>
                 </div>
 
-                <!-- List Kelompok Table -->
-                <div class="border border-gray-150 rounded-2xl overflow-hidden max-h-80 overflow-y-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead class="bg-gray-50 border-b border-gray-200 text-[9px] font-black uppercase text-gray-500 tracking-wider">
-                            <tr>
-                                <th class="py-2.5 px-3">Kelompok Binaan</th>
-                                <th class="py-2.5 px-3 text-right">Produksi</th>
-                            </tr>
+                <!-- List Kelompok Table Grid -->
+                <div class="border border-gray-200 rounded-2xl overflow-hidden shadow-sm max-h-96 overflow-x-auto overflow-y-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead id="sideRincianThead" class="bg-gray-50 border-b border-gray-200 text-[10px] font-black uppercase text-gray-600 tracking-wider">
+                            <!-- Dynamic Headers -->
                         </thead>
-                        <tbody id="sideRincianBody" class="divide-y divide-gray-100">
+                        <tbody id="sideRincianBody" class="divide-y divide-gray-200 font-medium text-gray-700">
                             <!-- Dynamic JS -->
                         </tbody>
                     </table>
@@ -437,7 +417,9 @@ function showRincianKomoditas(stat) {
     const contentState = document.getElementById('sideRincianContent');
     const title = document.getElementById('sideRincianTitle');
     const totalBadge = document.getElementById('sideRincianTotalBadge');
+    const totalLabel = document.getElementById('sideRincianTotalLabel');
     const totalText = document.getElementById('sideRincianTotalText');
+    const thead = document.getElementById('sideRincianThead');
     const tbody = document.getElementById('sideRincianBody');
 
     if (!emptyState || !contentState) return;
@@ -448,44 +430,114 @@ function showRincianKomoditas(stat) {
     const namaProduk = stat.nama_produk || 'Produk';
     let satuan = stat.satuan || 'Satuan';
     if (satuan.toLowerCase() === 'm3') {
-        satuan = 'm³';
+        satuan = 'M³';
     } else {
         satuan = satuan.toUpperCase();
     }
     const totalProd = parseFloat(stat.total_produksi || 0);
+    const totalStup = parseFloat(stat.total_stup || 0);
+    const totalTarget = parseFloat(stat.total_target || 0);
+    const isStup = Boolean(stat.menggunakan_stup || stat.indikator_pelaporan === 'stup');
+    const isPengunjung = Boolean(stat.menggunakan_pengunjung || stat.indikator_pelaporan === 'pengunjung');
+    const hasTarget = (stat.indikator_pelaporan === 'target') && totalTarget > 0;
+    const overallPct = (hasTarget && totalTarget > 0) ? (Math.round((totalProd / totalTarget) * 1000) / 10) : 0;
 
-    title.innerText = namaProduk;
-    totalBadge.innerText = `${totalProd.toLocaleString('id-ID')} ${satuan}`;
+    // Judul Besar: Detail Produksi Produk [Nama Produk]
+    title.innerText = `Detail Produksi ${namaProduk}`;
+
+    if (isStup && totalStup > 0) {
+        totalBadge.innerText = `${totalProd.toLocaleString('id-ID')} ${satuan} (${totalStup.toLocaleString('id-ID')} STUP)`;
+    } else {
+        totalBadge.innerText = `${totalProd.toLocaleString('id-ID')} ${satuan}`;
+    }
+
+    if (totalLabel) {
+        totalLabel.innerText = `TOTAL AKUMULASI PRODUKSI ${namaProduk.toUpperCase()}`;
+    }
     totalText.innerText = `${totalProd.toLocaleString('id-ID')} ${satuan}`;
+
+    let stupInfoEl = document.getElementById('sideRincianStupInfo');
+    let stupValEl = document.getElementById('sideRincianStupVal');
+    if (isStup && totalStup > 0) {
+        if (stupInfoEl) {
+            stupInfoEl.classList.remove('hidden');
+            if (stupValEl) stupValEl.innerText = `${totalStup.toLocaleString('id-ID')} Stup`;
+        }
+    } else if (stupInfoEl) {
+        stupInfoEl.classList.add('hidden');
+    }
+
+    // Render Table Header dynamically based on clicked product
+    let headerHtml = '<tr><th class="py-3 px-3 border-r border-gray-200">NAMA KELOMPOK BINAAN</th>';
+    headerHtml += `<th class="py-3 px-3 text-center border-r border-gray-200 whitespace-nowrap">PRODUKSI (${satuan})</th>`;
+    
+    if (hasTarget) {
+        headerHtml += `<th class="py-3 px-3 text-center border-r border-gray-200 whitespace-nowrap">TARGET (${satuan})</th>`;
+        headerHtml += '<th class="py-3 px-3 text-center border-r border-gray-200 whitespace-nowrap">% REALISASI</th>';
+    }
+    if (isStup) {
+        headerHtml += '<th class="py-3 px-3 text-center border-r border-gray-200 whitespace-nowrap">JUMLAH STUP</th>';
+    }
+    if (isPengunjung) {
+        headerHtml += '<th class="py-3 px-3 text-center border-r border-gray-200 whitespace-nowrap">PENGUNJUNG WNI</th>';
+        headerHtml += '<th class="py-3 px-3 text-center border-r border-gray-200 whitespace-nowrap">PENGUNJUNG WNA</th>';
+        headerHtml += '<th class="py-3 px-3 text-center whitespace-nowrap">TOTAL PENGUNJUNG</th>';
+    }
+    headerHtml += '</tr>';
+    thead.innerHTML = headerHtml;
 
     tbody.innerHTML = '';
     const rincianList = stat.rincian_kelompok || [];
+    const colSpanCount = 2 + (hasTarget ? 2 : 0) + (isStup ? 1 : 0) + (isPengunjung ? 3 : 0);
 
     if (rincianList.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="2" class="py-6 px-3 text-center text-xs text-gray-400 font-medium">
-                    Belum ada kelompok yang melaporkan produk ini
+                <td colspan="${colSpanCount}" class="py-6 px-3 text-center text-xs text-gray-400 font-medium">
+                    Belum ada kelompok yang melaporkan komoditas ini
                 </td>
             </tr>
         `;
     } else {
         rincianList.forEach(item => {
             const prodVal = parseFloat(item.total_produksi_kelompok || 0);
+            const targetVal = parseFloat(item.total_target_kelompok || totalTarget || 0);
+            const stupVal = parseFloat(item.total_stup_kelompok || 0);
+            const wniVal = parseFloat(item.total_wni_kelompok || 0);
+            const wnaVal = parseFloat(item.total_wna_kelompok || 0);
+            const totalPengunjung = parseFloat(item.total_pengunjung_kelompok || (wniVal + wnaVal) || 0);
+            const pctVal = (targetVal > 0) ? (Math.round((prodVal / targetVal) * 1000) / 10) : 0;
+
             const tr = document.createElement('tr');
-            tr.className = 'hover:bg-gray-50/80 transition-colors';
-            tr.innerHTML = `
-                <td class="py-2.5 px-3 text-xs font-bold text-gray-700 truncate max-w-[150px]" title="${item.nama_usaha}">
-                    ${item.nama_usaha}
-                </td>
-                <td class="py-2.5 px-3 text-xs font-black text-right text-[#1A3636]">
-                    ${prodVal.toLocaleString('id-ID')} <span class="text-[9px] font-bold text-gray-400 uppercase">${satuan}</span>
-                </td>
-            `;
+            tr.className = 'hover:bg-gray-50/80 transition-colors border-b border-gray-200 last:border-b-0 text-xs';
+
+            let rowHtml = `<td class="py-3 px-3 font-semibold text-gray-800 border-r border-gray-200">${item.nama_usaha}</td>`;
+            rowHtml += `<td class="py-3 px-3 text-center font-bold text-gray-900 border-r border-gray-200">${prodVal > 0 ? prodVal.toLocaleString('id-ID') : '-'}</td>`;
+
+            if (hasTarget) {
+                rowHtml += `<td class="py-3 px-3 text-center font-semibold text-gray-600 border-r border-gray-200">${targetVal > 0 ? targetVal.toLocaleString('id-ID') : '-'}</td>`;
+                rowHtml += `<td class="py-3 px-3 text-center font-black text-blue-700 border-r border-gray-200">${targetVal > 0 ? pctVal + '%' : '-'}</td>`;
+            }
+            if (isStup) {
+                rowHtml += `<td class="py-3 px-3 text-center font-bold text-emerald-700 border-r border-gray-200">${stupVal > 0 ? stupVal.toLocaleString('id-ID') : '-'}</td>`;
+            }
+            if (isPengunjung) {
+                rowHtml += `<td class="py-3 px-3 text-center border-r border-gray-200">${wniVal > 0 ? wniVal.toLocaleString('id-ID') : '-'}</td>`;
+                rowHtml += `<td class="py-3 px-3 text-center border-r border-gray-200">${wnaVal > 0 ? wnaVal.toLocaleString('id-ID') : '-'}</td>`;
+                rowHtml += `<td class="py-3 px-3 text-center font-bold text-gray-900">${totalPengunjung > 0 ? totalPengunjung.toLocaleString('id-ID') : '-'}</td>`;
+            }
+
+            tr.innerHTML = rowHtml;
             tbody.appendChild(tr);
         });
     }
 }
+
+@if(isset($laporanPerProdukValid) && $laporanPerProdukValid->isNotEmpty())
+document.addEventListener('DOMContentLoaded', function() {
+    showRincianKomoditas(@json($laporanPerProdukValid->first()));
+});
+@endif
 </script>
 
 <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>

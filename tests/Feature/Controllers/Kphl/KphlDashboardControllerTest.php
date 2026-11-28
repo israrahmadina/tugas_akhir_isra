@@ -23,6 +23,7 @@ class KphlDashboardControllerTest extends TestCase
     public function test_guest_cannot_access_kphl_dashboard()
     {
         $response = $this->get('/kphl/dashboard');
+        $response->assertStatus(302);
         $response->assertRedirect('/login');
     }
 

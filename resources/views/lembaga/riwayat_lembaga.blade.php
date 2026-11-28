@@ -8,7 +8,7 @@
 <div class="flex justify-between items-center mb-8">
     <div>
         <h3 class="text-2xl font-bold text-[#1A3636]">Riwayat Laporan Kelompok Binaan</h3>
-        <p class="text-sm text-gray-500 mt-1">Menampilkan seluruh riwayat pelaporan kelompok usaha binaan.</p>
+        <p class="text-sm text-gray-500 mt-1">Menampilkan seluruh riwayat pelaporan kelompok binaan.</p>
     </div>
 </div>
 

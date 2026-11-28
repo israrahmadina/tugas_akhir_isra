@@ -23,6 +23,7 @@ class SeksiControllerTest extends TestCase
     public function test_guest_cannot_access_seksi_index()
     {
         $response = $this->get(route('seksi.index'));
+        $response->assertStatus(302);
         $response->assertRedirect('/login');
     }
 
@@ -42,6 +43,7 @@ class SeksiControllerTest extends TestCase
         $admin = $this->getAdminUser();
         if ($admin) {
             $response = $this->actingAs($admin)->post(route('seksi.store'), []);
+            $response->assertStatus(302);
             $response->assertSessionHasErrors(['nama', 'email', 'password']);
         } else {
             $this->assertTrue(true);

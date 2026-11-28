@@ -1,0 +1,69 @@
+@startuml SequenceDiagram_Logout
+mainframe **sd logout**
+
+' =======================================================
+' GAYA VISUAL PERSIS SEPERTI GAMBAR ACUAN (sd register)
+' FONT UNIVERSAL (AGAR TEKS MUNCUL DI SEMUA SISTEM/SERVER)
+' =======================================================
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam defaultFontColor #000000
+
+skinparam ArrowColor #2D3748
+skinparam ArrowFontColor #000000
+skinparam ArrowFontSize 11
+
+skinparam LifeLineBorderColor #5C6479
+skinparam LifeLineBackgroundColor #FFFFFF
+
+skinparam ParticipantBorderColor #5C6479
+skinparam ParticipantBackgroundColor #ECECFF
+skinparam ParticipantFontColor #000000
+skinparam ParticipantFontSize 11
+
+skinparam ActorBorderColor #5C6479
+skinparam ActorBackgroundColor #ECECFF
+skinparam ActorFontColor #000000
+skinparam ActorFontSize 11
+
+skinparam GroupBorderColor #5C6479
+skinparam GroupHeaderFontColor #000000
+skinparam GroupFontColor #000000
+skinparam GroupBackgroundColor transparent
+
+' Definisi Partisipan (BCE / Robustness Analysis)
+actor "Kelompok Binaan" as actor #ECECFF
+boundary "halaman dashboard" as dashboard #ECECFF
+control "AuthController" as controller #ECECFF
+entity "Session" as session #ECECFF
+boundary "halaman login" as login #ECECFF
+
+' Aktivasi awal Actor
+activate actor
+
+' -------------------------------------------------------
+' PROSES LOGOUT
+' -------------------------------------------------------
+actor -> dashboard : klik tombol logout()
+activate dashboard
+
+dashboard -> controller : req logout()
+deactivate dashboard
+activate controller
+
+controller -> session : hapus session login()
+activate session
+session -> controller : respon session dihapus()
+deactivate session
+
+controller -> login : redirect ke halaman login()
+deactivate controller
+activate login
+
+login -> actor : menampilkan halaman login()
+deactivate login
+
+deactivate actor
+
+@enduml

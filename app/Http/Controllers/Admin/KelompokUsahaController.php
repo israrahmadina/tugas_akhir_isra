@@ -29,7 +29,16 @@ class KelompokUsahaController extends Controller
         $lembagas  = Lembaga::all();
         $produks   = \App\Models\Produk::with('subProduks')->get();
 
-        return view('admin.index_kelompok', compact('users', 'penyuluhs', 'subProduks', 'lembagas', 'produks'));
+        // Data khusus untuk filter di bagian atas halaman (hanya yang terdaftar di kelompok_usaha)
+        $filterSubProduks = SubProduk::whereHas('kelompokUsahas')->with('produk')->get();
+        $filterLembagas   = Lembaga::whereHas('kelompokUsahas')->get();
+        $filterPenyuluhs  = Penyuluh::whereHas('kelompokUsahas')->with('user')->get();
+        $filterProduks    = \App\Models\Produk::whereHas('subProduks.kelompokUsahas')->with('subProduks')->get();
+
+        return view('admin.index_kelompok', compact(
+            'users', 'penyuluhs', 'subProduks', 'lembagas', 'produks',
+            'filterSubProduks', 'filterLembagas', 'filterPenyuluhs', 'filterProduks'
+        ));
     }
 
     public function create()
@@ -273,7 +282,7 @@ class KelompokUsahaController extends Controller
             'jenis_kelompok_binaan' => 'required|in:KPS (Kelompok Perhutanan Sosial),KTH (Kelompok Tani Hutan)',
             'kode_penyuluh'         => 'required_if:jenis_kelompok_binaan,KTH (Kelompok Tani Hutan)|nullable|string',
             'kode_lembaga'          => 'required_if:jenis_kelompok_binaan,KPS (Kelompok Perhutanan Sosial)|nullable|string',
-            'skema'                 => 'required_if:jenis_kelompok_binaan,KPS (Kelompok Perhutanan Sosial)|nullable|in:HN (Hutan Nagari),HKm (Hutan Kemasyarakatan),HTR (Hutan Tanaman Rakyat),HA (Hutan Adat),KK (Kemitraan Kehutanan)',
+            'skema'                 => 'required_if:jenis_kelompok_binaan,KPS (Kelompok Perhutanan Sosial)|nullable|in:HD/HN,HKm,HTR,HA,KK',
             'products'              => 'required|array|min:1',
             'products.*.sub_produk_id' => 'required|string',
             'legalitas_perizinan'   => 'nullable|string|max:50|unique:kelompok_usaha,legalitas_perizinan,' . ($kelompok->kelompok_id ?? 'NULL') . ',kelompok_id',

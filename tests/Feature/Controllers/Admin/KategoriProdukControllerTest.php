@@ -23,6 +23,7 @@ class KategoriProdukControllerTest extends TestCase
     public function test_guest_cannot_access_kategori_produk_index()
     {
         $response = $this->get(route('kategori-produk.index'));
+        $response->assertStatus(302);
         $response->assertRedirect('/login');
     }
 
@@ -44,6 +45,7 @@ class KategoriProdukControllerTest extends TestCase
             $response = $this->actingAs($admin)->post(route('kategori-produk.store'), [
                 'nama_kategori' => '',
             ]);
+            $response->assertStatus(302);
             $response->assertSessionHasErrors('nama_kategori');
         } else {
             $this->assertTrue(true);

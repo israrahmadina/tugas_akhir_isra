@@ -120,13 +120,17 @@
                         </span>
                     </td>
                     <td class="py-3 px-4 border border-gray-200/60">
-                        <div class="flex justify-center gap-3">
-                            <button onclick="openEditModal({{ json_encode(['kategori_id' => $item->kategori_id, 'nama_kategori' => $item->nama_kategori]) }})"
-                               class="w-9 h-9 flex items-center justify-center text-[#4F6F52] bg-[#4F6F52]/10 hover:bg-[#4F6F52] hover:text-white rounded-xl transition-all duration-300 shadow-sm" title="Detail / Edit Kategori">
+                        <div class="flex justify-center gap-2">
+                            <button onclick="openEditModal({{ json_encode(['kategori_id' => $item->kategori_id, 'nama_kategori' => $item->nama_kategori]) }}, false)"
+                               class="w-9 h-9 flex items-center justify-center text-[#4F6F52] bg-[#4F6F52]/10 hover:bg-[#4F6F52] hover:text-white rounded-xl transition-all duration-300 shadow-sm" title="Lihat Detail Kategori">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                             </button>
+                            <button onclick="openEditModal({{ json_encode(['kategori_id' => $item->kategori_id, 'nama_kategori' => $item->nama_kategori]) }}, true)"
+                               class="w-9 h-9 flex items-center justify-center text-amber-600 bg-amber-50 hover:bg-amber-500 hover:text-white rounded-xl transition-all duration-300 shadow-sm border border-amber-200/60" title="Edit Kategori">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                            </button>
                             <button onclick="openDeleteModal('{{ $item->kategori_id }}', '{{ $item->nama_kategori }}')"
-                               class="w-9 h-9 flex items-center justify-center text-red-600 bg-red-50 hover:bg-red-600 hover:text-white rounded-xl transition-all duration-300 shadow-sm">
+                               class="w-9 h-9 flex items-center justify-center text-red-600 bg-red-50 hover:bg-red-600 hover:text-white rounded-xl transition-all duration-300 shadow-sm" title="Hapus Kategori">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
                             </button>
                         </div>
@@ -343,19 +347,23 @@
         }, 300);
     }
 
-    function openEditModal(item) {
+    function openEditModal(item, startInEditMode = false) {
         const form = document.getElementById('formEdit');
         form.action = `/admin/kategori-produk/${item.kategori_id}`;
         
         const input = document.getElementById('edit_nama_kategori');
         input.value = item.nama_kategori;
-        input.readOnly = true;
-        input.className = "w-full px-5 py-3 bg-gray-100 border border-gray-200 rounded-2xl outline-none transition-all text-sm font-medium text-gray-800";
         
-        document.getElementById('modalKategoriTitle').innerText = "Detail Kategori Produk";
-        document.getElementById('modalKategoriSubtitle').innerText = "Informasi data kategori produk";
-        document.getElementById('btnToggleEditKategori').classList.remove('hidden');
-        document.getElementById('kategoriEditActions').classList.add('hidden');
+        if (startInEditMode) {
+            enableKategoriEditMode();
+        } else {
+            input.readOnly = true;
+            input.className = "w-full px-5 py-3 bg-gray-100 border border-gray-200 rounded-2xl outline-none transition-all text-sm font-medium text-gray-800";
+            document.getElementById('modalKategoriTitle').innerText = "Detail Kategori Produk";
+            document.getElementById('modalKategoriSubtitle').innerText = "Informasi data kategori produk";
+            document.getElementById('btnToggleEditKategori').classList.remove('hidden');
+            document.getElementById('kategoriEditActions').classList.add('hidden');
+        }
         
         openModal('modalEdit');
     }

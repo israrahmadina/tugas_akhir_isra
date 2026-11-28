@@ -1,0 +1,101 @@
+@startuml SequenceDiagram_HapusProduk
+mainframe **sd hapus produk**
+
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam defaultFontColor #000000
+
+skinparam ArrowColor #2D3748
+skinparam ArrowFontColor #000000
+skinparam ArrowFontSize 11
+
+skinparam LifeLineBorderColor #5C6479
+skinparam LifeLineBackgroundColor #FFFFFF
+
+skinparam ParticipantBorderColor #5C6479
+skinparam ParticipantBackgroundColor #ECECFF
+skinparam ParticipantFontColor #000000
+skinparam ParticipantFontSize 11
+
+skinparam ActorBorderColor #5C6479
+skinparam ActorBackgroundColor #ECECFF
+skinparam ActorFontColor #000000
+skinparam ActorFontSize 11
+
+skinparam GroupBorderColor #5C6479
+skinparam GroupHeaderFontColor #000000
+skinparam GroupFontColor #000000
+skinparam GroupBackgroundColor transparent
+
+actor "Admin" as actor #ECECFF
+boundary "halaman dashboard" as dashboard #ECECFF
+control "ProdukController" as controller #ECECFF
+entity "Produk" as produk #ECECFF
+entity "KelompokUsaha" as kelompok #ECECFF
+boundary "halaman kelola produk" as view_produk #ECECFF
+
+activate actor
+
+actor -> dashboard : klik menu kelola produk()
+activate dashboard
+
+dashboard -> controller : req data produk()
+deactivate dashboard
+activate controller
+
+controller -> produk : get data produk()
+activate produk
+produk -> controller : respon data produk()
+deactivate produk
+
+controller -> view_produk : menampilkan halaman produk()
+activate view_produk
+deactivate controller
+deactivate view_produk
+
+alt hapus produk berhasil
+    actor -> view_produk : klik tombol hapus & konfirmasi()
+    activate view_produk
+    
+    view_produk -> controller : kirim req hapus produk()
+    activate controller
+    
+    controller -> kelompok : cek relasi kelompok binaan pengguna()
+    activate kelompok
+    kelompok -> controller : respon jumlah kelompok = 0()
+    deactivate kelompok
+    
+    controller -> produk : hapus data produk()
+    activate produk
+    produk -> controller : respon produk & sub produk terhapus()
+    deactivate produk
+    
+    controller -> view_produk : menampilkan notifikasi sukses()
+    deactivate controller
+    
+    view_produk -> actor : menampilkan pesan produk berhasil dihapus()
+    deactivate view_produk
+
+else hapus produk gagal
+    actor -> view_produk : klik tombol hapus & konfirmasi()
+    activate view_produk
+    
+    view_produk -> controller : kirim req hapus produk()
+    activate controller
+    
+    controller -> kelompok : cek relasi kelompok binaan pengguna()
+    activate kelompok
+    kelompok -> controller : respon jumlah kelompok > 0()
+    deactivate kelompok
+    
+    controller -> view_produk : menampilkan pesan error()
+    deactivate controller
+    
+    view_produk -> actor : menampilkan pesan produk sedang digunakan kelompok usaha()
+    deactivate view_produk
+end
+
+deactivate actor
+
+@enduml

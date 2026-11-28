@@ -14,7 +14,7 @@
 {{-- HEADER --}}
 <div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
     <div>
-        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-[#4F6F52] block mb-0.5">Kelompok Usaha</p>
+        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-[#4F6F52] block mb-0.5">Kelompok Binaan</p>
         <h1 class="text-2xl font-bold text-[#1A3636]">Riwayat Pelaporan</h1>
         <p class="text-xs text-gray-500 mt-1 font-medium">Lihat dan lacak status setiap laporan yang telah Anda kirimkan.</p>
     </div>
@@ -60,7 +60,7 @@
         <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 pl-6 border-l border-gray-100 group hover:opacity-80 transition-opacity">
             <div class="text-right">
                 <p class="text-sm font-bold text-gray-800 group-hover:text-[#4F6F52] transition-colors">{{ $user->nama }}</p>
-                <p class="text-[10px] text-gray-500 uppercase tracking-wider">{{ $user->role->role_name }}</p>
+                <p class="text-[10px] text-gray-500 uppercase tracking-wider">Kelompok Binaan</p>
             </div>
             @if($user->foto_profile)
                 <img src="{{ asset('storage/' . $user->foto_profile) }}" class="w-10 h-10 rounded-full object-cover border-2 border-[#4F6F52]/30 shadow-sm">
@@ -275,7 +275,7 @@
 <div id="modalOverlay" class="fixed inset-0 z-[60] hidden transition-opacity duration-300 bg-black/40 backdrop-blur-[2px]"></div>
 
 <!-- Modal Detail Laporan -->
-<div id="modalDetail" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
+<div id="modalDetail" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-3xl rounded-[2.5rem] shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0 modal-content">
         {{-- Header --}}
         <div class="relative bg-[#1A3636] px-8 pt-7 pb-6">
@@ -415,6 +415,7 @@
         const content = modal.querySelector('.modal-content');
         overlay.classList.remove('hidden');
         modal.classList.remove('hidden');
+        modal.classList.add('flex');
         setTimeout(() => {
             overlay.classList.add('opacity-100');
             content.classList.remove('scale-95', 'opacity-0');
@@ -432,141 +433,151 @@
         setTimeout(() => {
             overlay.classList.add('hidden');
             modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }, 300);
     }
 
     function openDetailModal(btn) {
-        const laporan = JSON.parse(btn.getAttribute('data-laporan'));
-        let periodeLabel = '';
-        if (laporan.jadwal && laporan.jadwal.tanggal_mulai) {
-            const parts = laporan.jadwal.tanggal_mulai.split('-');
-            if (parts.length >= 2) {
-                const year = parts[0];
-                const monthIndex = parseInt(parts[1], 10) - 1;
-                const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-                const bulan = months[monthIndex] || '';
-                periodeLabel = `${bulan} ${year}`;
-            }
-        }
-        document.getElementById('detailSubtitle').innerText = `${laporan.kelompok_usaha?.nama_usaha || ''} - Periode ${periodeLabel}`;
-        
-        const subProduk = laporan.sub_produk || null;
-        const prod = subProduk ? subProduk.produk : null;
-        const subName = subProduk && subProduk.nama_sub_produk ? `${prod ? prod.nama_produk : ''} - ${subProduk.nama_sub_produk}` : (prod ? prod.nama_produk : '-');
-        document.getElementById('detailProdukName').innerText = subName;
-        
-        const labelEl = document.getElementById('labelJumlahProduksi');
-        const isVisitor = prod && (prod.menggunakan_pengunjung == 1 || prod.menggunakan_pengunjung === true);
-        if (labelEl) {
-            labelEl.innerText = isVisitor ? 'Total Pengunjung' : 'Jumlah Produksi';
-        }
-        
-        const satuan = subProduk ? subProduk.satuan : 'Unit';
-        document.getElementById('detailJumlahProduksi').innerText = `${laporan.jumlah_produksi} ${satuan}`;
-
-        const target = parseFloat(laporan.target_laporan) || 0;
-        const targetContainer = document.getElementById('detailTargetContainer');
-        if (target > 0) {
-            targetContainer.classList.remove('hidden');
-            const persentase = ((laporan.jumlah_produksi / target) * 100).toFixed(2);
-            document.getElementById('detailTargetVal').innerText = `${target.toLocaleString('id-ID')} ${satuan}`;
-            document.getElementById('detailPersentaseVal').innerText = `${persentase}%`;
-        } else {
-            targetContainer.classList.add('hidden');
-        }
-        
-        if (laporan.jumlah_stup !== null && laporan.jumlah_stup !== undefined) {
-            document.getElementById('detailStupContainer').classList.remove('hidden');
-            document.getElementById('detailJumlahStup').innerText = `${laporan.jumlah_stup} Kotak`;
-        } else {
-            document.getElementById('detailStupContainer').classList.add('hidden');
-        }
-
-        if (laporan.jumlah_wna !== null && laporan.jumlah_wna !== undefined) {
-            document.getElementById('detailWnaContainer').classList.remove('hidden');
-            document.getElementById('detailJumlahWna').innerText = `${laporan.jumlah_wna} Orang`;
-        } else {
-            document.getElementById('detailWnaContainer').classList.add('hidden');
-        }
-
-        if (laporan.jumlah_wni !== null && laporan.jumlah_wni !== undefined) {
-            document.getElementById('detailWniContainer').classList.remove('hidden');
-            document.getElementById('detailJumlahWni').innerText = `${laporan.jumlah_wni} Orang`;
-        } else {
-            document.getElementById('detailWniContainer').classList.add('hidden');
-        }
-
-        // Format Tanggal Kirim
-        if (laporan.created_at) {
-            const date = new Date(laporan.created_at);
-            document.getElementById('detailTanggalKirim').innerText = date.toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }) + ' WIB';
-        } else {
-            document.getElementById('detailTanggalKirim').innerText = '-';
-        }
-
-        // Handle Buktis
-        const buktisList = document.getElementById('detailBuktisList');
-        buktisList.innerHTML = '';
-        if (laporan.buktis && laporan.buktis.length > 0) {
-            document.getElementById('detailFotoContainer').classList.remove('hidden');
-            laporan.buktis.forEach(bukti => {
-                const isPdf = bukti.file_path.toLowerCase().endsWith('.pdf');
-                const div = document.createElement('div');
-                div.className = 'relative rounded-2xl overflow-hidden border border-gray-200/60 bg-gray-100 p-2';
-                
-                if (isPdf) {
-                    div.innerHTML = `
-                        <a href="/storage/${bukti.file_path}" target="_blank" class="text-blue-500 hover:text-blue-700 underline font-bold text-xs flex items-center gap-2 p-2">
-                            <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a2 2 0 00-2 2v8a2 2 0 002 2h6a2 2 0 002-2V6l-4-4H9z"/></svg>
-                            Lihat Dokumen PDF
-                        </a>
-                    `;
-                } else {
-                    div.innerHTML = `
-                        <div class="relative group rounded-xl overflow-hidden">
-                            <img src="/storage/${bukti.file_path}" class="w-full h-32 object-cover">
-                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                <a href="/storage/${bukti.file_path}" target="_blank" class="px-3 py-1.5 bg-white text-[#1A3636] text-[9px] font-black uppercase tracking-widest rounded-lg shadow-lg hover:scale-105 transition-all">
-                                    Ukuran Penuh
-                                </a>
-                            </div>
-                        </div>
-                    `;
+        try {
+            const laporanRaw = btn.getAttribute('data-laporan');
+            if (!laporanRaw) return;
+            const laporan = JSON.parse(laporanRaw);
+            let periodeLabel = '';
+            if (laporan.jadwal && laporan.jadwal.tanggal_mulai) {
+                const parts = laporan.jadwal.tanggal_mulai.split('-');
+                if (parts.length >= 2) {
+                    const year = parts[0];
+                    const monthIndex = parseInt(parts[1], 10) - 1;
+                    const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                    const bulan = months[monthIndex] || '';
+                    periodeLabel = `${bulan} ${year}`;
                 }
-                buktisList.appendChild(div);
-            });
-            document.getElementById('detailKeteranganBukti').innerText = laporan.buktis[0].keterangan || 'Tidak ada keterangan';
-        } else {
-            document.getElementById('detailFotoContainer').classList.add('hidden');
-            document.getElementById('detailKeteranganBukti').innerText = 'Tidak ada bukti';
+            }
+            const namaUsaha = laporan.kelompok_usaha?.nama_usaha || laporan.kelompok_binaan?.nama_usaha || laporan.kelompok_binaan?.nama_kelompok || '';
+            document.getElementById('detailSubtitle').innerText = `${namaUsaha}${periodeLabel ? ' - Periode ' + periodeLabel : ''}`;
+            
+            const subProduk = laporan.sub_produk || null;
+            const prod = subProduk ? subProduk.produk : null;
+            const fallbackProdName = laporan.kelompok_usaha?.nama_produk_utama || '-';
+            const subName = subProduk && subProduk.nama_sub_produk ? `${prod ? prod.nama_produk : ''} - ${subProduk.nama_sub_produk}` : (prod ? prod.nama_produk : fallbackProdName);
+            document.getElementById('detailProdukName').innerText = subName;
+            
+            const labelEl = document.getElementById('labelJumlahProduksi');
+            const isVisitor = prod && (prod.menggunakan_pengunjung == 1 || prod.menggunakan_pengunjung === true);
+            if (labelEl) {
+                labelEl.innerText = isVisitor ? 'Total Pengunjung' : 'Jumlah Produksi';
+            }
+            
+            const satuan = subProduk ? subProduk.satuan : 'Unit';
+            document.getElementById('detailJumlahProduksi').innerText = `${laporan.jumlah_produksi || 0} ${satuan}`;
+
+            const target = parseFloat(laporan.target_laporan) || 0;
+            const targetContainer = document.getElementById('detailTargetContainer');
+            if (target > 0) {
+                targetContainer.classList.remove('hidden');
+                const persentase = (((laporan.jumlah_produksi || 0) / target) * 100).toFixed(2);
+                document.getElementById('detailTargetVal').innerText = `${target.toLocaleString('id-ID')} ${satuan}`;
+                document.getElementById('detailPersentaseVal').innerText = `${persentase}%`;
+            } else {
+                targetContainer.classList.add('hidden');
+            }
+            
+            if (laporan.jumlah_stup !== null && laporan.jumlah_stup !== undefined) {
+                document.getElementById('detailStupContainer').classList.remove('hidden');
+                document.getElementById('detailJumlahStup').innerText = `${laporan.jumlah_stup} Kotak`;
+            } else {
+                document.getElementById('detailStupContainer').classList.add('hidden');
+            }
+
+            if (laporan.jumlah_wna !== null && laporan.jumlah_wna !== undefined) {
+                document.getElementById('detailWnaContainer').classList.remove('hidden');
+                document.getElementById('detailJumlahWna').innerText = `${laporan.jumlah_wna} Orang`;
+            } else {
+                document.getElementById('detailWnaContainer').classList.add('hidden');
+            }
+
+            if (laporan.jumlah_wni !== null && laporan.jumlah_wni !== undefined) {
+                document.getElementById('detailWniContainer').classList.remove('hidden');
+                document.getElementById('detailJumlahWni').innerText = `${laporan.jumlah_wni} Orang`;
+            } else {
+                document.getElementById('detailWniContainer').classList.add('hidden');
+            }
+
+            // Format Tanggal Kirim
+            if (laporan.created_at) {
+                const date = new Date(laporan.created_at);
+                document.getElementById('detailTanggalKirim').innerText = date.toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }) + ' WIB';
+            } else {
+                document.getElementById('detailTanggalKirim').innerText = '-';
+            }
+
+            // Handle Buktis
+            const buktisList = document.getElementById('detailBuktisList');
+            buktisList.innerHTML = '';
+            if (laporan.buktis && laporan.buktis.length > 0) {
+                document.getElementById('detailFotoContainer').classList.remove('hidden');
+                laporan.buktis.forEach(bukti => {
+                    const filePath = bukti.file_path || '';
+                    const isPdf = filePath.toLowerCase().endsWith('.pdf');
+                    const div = document.createElement('div');
+                    div.className = 'relative rounded-2xl overflow-hidden border border-gray-200/60 bg-gray-100 p-2';
+                    
+                    if (isPdf) {
+                        div.innerHTML = `
+                            <a href="/storage/${filePath}" target="_blank" class="text-blue-500 hover:text-blue-700 underline font-bold text-xs flex items-center gap-2 p-2">
+                                <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a2 2 0 00-2 2v8a2 2 0 002 2h6a2 2 0 002-2V6l-4-4H9z"/></svg>
+                                Lihat Dokumen PDF
+                            </a>
+                        `;
+                    } else {
+                        div.innerHTML = `
+                            <div class="relative group rounded-xl overflow-hidden">
+                                <img src="/storage/${filePath}" class="w-full h-32 object-cover">
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <a href="/storage/${filePath}" target="_blank" class="px-3 py-1.5 bg-white text-[#1A3636] text-[9px] font-black uppercase tracking-widest rounded-lg shadow-lg hover:scale-105 transition-all">
+                                        Ukuran Penuh
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    buktisList.appendChild(div);
+                });
+                document.getElementById('detailKeteranganBukti').innerText = laporan.buktis[0].keterangan || 'Tidak ada keterangan';
+            } else {
+                document.getElementById('detailFotoContainer').classList.add('hidden');
+                document.getElementById('detailKeteranganBukti').innerText = 'Tidak ada bukti';
+            }
+
+            // --- STAGES STEPS LOGIC ---
+            const rws = laporan.riwayat_verifikasis || [];
+
+            // Helper: Find riwayat row by stage
+            const rPenyuluh = rws.find(r => r.status_verifikasi_penyuluh !== null && r.status_verifikasi_penyuluh !== undefined);
+            const rSeksi = rws.find(r => r.status_validasi_seksi !== null && r.status_validasi_seksi !== undefined);
+
+            // 2. Penyuluh stage
+            renderStep(
+                'Penyuluh',
+                laporan.status_verifikasi_penyuluh,
+                rPenyuluh,
+                'status_verifikasi_penyuluh',
+                'catatan_verifikasi_penyuluh'
+            );
+
+            // 3. Seksi stage
+            renderStep(
+                'Seksi',
+                laporan.status_validasi_seksi,
+                rSeksi,
+                'status_validasi_seksi',
+                'catatan_validasi_seksi'
+            );
+
+            openModal('modalDetail');
+        } catch (e) {
+            console.error("Error opening detail modal:", e);
         }
-
-        // --- STAGES STEPS LOGIC ---
-        const rws = laporan.riwayat_verifikasis || [];
-
-        // Helper: Find riwayat row by stage
-        const rPenyuluh = rws.find(r => r.status_verifikasi_penyuluh !== null && r.status_verifikasi_penyuluh !== undefined);
-        const rSeksi = rws.find(r => r.status_validasi_seksi !== null && r.status_validasi_seksi !== undefined);
-
-        // 2. Penyuluh stage
-        renderStep(
-            'Penyuluh',
-            laporan.status_verifikasi_penyuluh,
-            rPenyuluh,
-            'status_verifikasi_penyuluh',
-            'catatan_verifikasi_penyuluh'
-        );
-
-        // 3. Seksi stage
-        renderStep(
-            'Seksi',
-            laporan.status_validasi_seksi,
-            rSeksi,
-            'status_validasi_seksi',
-            'catatan_validasi_seksi'
-        );
-
-        openModal('modalDetail');
     }
 
     function renderStep(stageName, statusField, riwayatRow, statusKey, catatanKey) {
@@ -576,22 +587,24 @@
         const notesContainer = document.getElementById(`step${stageName}CatatanContainer`);
         const notesText = document.getElementById(`step${stageName}Catatan`);
 
+        if (!statusTextEl || !tanggalEl || !dotEl) return;
+
         let statusText = statusField ? statusField.toUpperCase() : 'PENDING';
         statusTextEl.innerText = statusText;
 
         // Reset classes
-        statusTextEl.className = 'px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wider ';
-        dotEl.className = 'absolute -left-[31px] top-1.5 w-4 h-4 rounded-full border-4 border-white shadow-sm ';
+        statusTextEl.className = 'px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wider';
+        dotEl.className = 'absolute -left-[31px] top-1.5 w-4 h-4 rounded-full border-4 border-white shadow-sm';
 
         // Color styling based on status
         if (statusText === 'PENDING') {
-            statusTextEl.classList.add('bg-amber-50 text-amber-700 border border-amber-100');
+            statusTextEl.classList.add('bg-amber-50', 'text-amber-700', 'border', 'border-amber-100');
             dotEl.classList.add('bg-amber-400');
         } else if (statusText === 'DIVERIFIKASI' || statusText === 'DIVALIDASI') {
-            statusTextEl.classList.add('bg-emerald-50 text-emerald-700 border border-emerald-100');
+            statusTextEl.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-100');
             dotEl.classList.add('bg-emerald-500');
         } else {
-            statusTextEl.classList.add('bg-rose-50 text-rose-700 border border-rose-100');
+            statusTextEl.classList.add('bg-rose-50', 'text-rose-700', 'border', 'border-rose-100');
             dotEl.classList.add('bg-rose-500');
         }
 

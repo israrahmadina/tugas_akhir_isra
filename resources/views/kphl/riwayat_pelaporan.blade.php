@@ -4,88 +4,92 @@
 
 @section('content')
 
-<!-- HEADER -->
-<div class="flex flex-wrap items-center gap-2 mb-5">
-    <h2 class="text-lg font-medium text-gray-800 flex-1">Riwayat Pelaporan Kelompok Usaha</h2>
+<!-- TITLE -->
+<h2 class="text-base font-semibold text-gray-800 mb-4">Riwayat Pelaporan Kelompok Binaan</h2>
 
-    <!-- SEARCH & FILTERS -->
-    <div class="flex items-center gap-2 bg-white border border-gray-100 rounded-lg px-3 h-8">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
-        </svg>
-        <input type="text" id="searchInput" placeholder="Cari kelompok, produk..."
-            class="bg-transparent text-xs text-gray-700 placeholder-gray-400 outline-none w-40" />
-    </div>
+<!-- FILTER BAR CARD -->
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3 flex-1">
+            <!-- SEARCH INPUT -->
+            <div class="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3.5 h-9 w-full sm:w-64 focus-within:border-[#3B6D11] transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+                </svg>
+                <input type="text" id="searchInput" placeholder="Cari kelompok, produk..."
+                    class="bg-transparent text-xs text-gray-700 placeholder-gray-400 outline-none w-full" />
+            </div>
 
-    <!-- FILTER KELOMPOK -->
-    <div class="flex items-center gap-2 bg-white border border-gray-100 rounded-lg px-2.5 h-8">
-        <select id="filterKelompok" class="bg-transparent text-xs text-gray-700 outline-none font-bold cursor-pointer">
-            <option value="all">Semua Kelompok</option>
-            @foreach($semuaKelompok as $kel)
-                <option value="{{ strtolower($kel->nama_usaha) }}">{{ $kel->nama_usaha }}</option>
-            @endforeach
-        </select>
-    </div>
+            <!-- FILTER KELOMPOK -->
+            <div class="flex items-center bg-white border border-gray-200 rounded-xl px-3 h-9">
+                <select id="filterKelompok" class="bg-transparent text-xs text-gray-700 outline-none font-medium cursor-pointer">
+                    <option value="all">Semua Kelompok</option>
+                    @foreach($semuaKelompok as $kel)
+                        <option value="{{ strtolower($kel->nama_usaha) }}">{{ $kel->nama_usaha }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-    <!-- FILTER PRODUK -->
-    <div class="flex items-center gap-2 bg-white border border-gray-100 rounded-lg px-2.5 h-8">
-        <select id="filterProduk" class="bg-transparent text-xs text-gray-700 outline-none font-bold cursor-pointer">
-            <option value="all">Semua Produk</option>
-            @foreach($semuaProduk as $prod)
-                <option value="{{ strtolower($prod->nama_produk) }}">{{ $prod->nama_produk }}</option>
-            @endforeach
-        </select>
-    </div>
+            <!-- FILTER PRODUK -->
+            <div class="flex items-center bg-white border border-gray-200 rounded-xl px-3 h-9">
+                <select id="filterProduk" class="bg-transparent text-xs text-gray-700 outline-none font-medium cursor-pointer">
+                    <option value="all">Semua Produk</option>
+                    @foreach($semuaProduk as $prod)
+                        <option value="{{ strtolower($prod->nama_produk) }}">{{ $prod->nama_produk }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-    <!-- FILTER TAHUN -->
-    <div class="flex items-center gap-2 bg-white border border-gray-100 rounded-lg px-2.5 h-8">
-        <select id="filterTahun" class="bg-transparent text-xs text-gray-700 outline-none font-bold cursor-pointer">
-            <option value="all">Semua Tahun</option>
-            @foreach($semuaTahun as $thn)
-                <option value="{{ $thn }}">{{ $thn }}</option>
-            @endforeach
-        </select>
-    </div>
-<!-- FILTER BULAN -->
-<div class="flex items-center gap-2 bg-white border border-gray-100 rounded-lg px-2.5 h-8">
-    <select id="filterBulan"
-        class="bg-transparent text-xs text-gray-700 outline-none font-bold cursor-pointer">
-        <option value="all">Semua Bulan</option>
+            <!-- FILTER TAHUN -->
+            <div class="flex items-center bg-white border border-gray-200 rounded-xl px-3 h-9">
+                <select id="filterTahun" class="bg-transparent text-xs text-gray-700 outline-none font-medium cursor-pointer">
+                    <option value="all">Semua Tahun</option>
+                    @foreach($semuaTahun as $thn)
+                        <option value="{{ $thn }}">{{ $thn }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-        @foreach($semuaBulan as $nomor => $nama)
-            <option value="{{ $nomor }}">{{ $nama }}</option>
-        @endforeach
-    </select>
-</div>
-    <!-- SORT BY -->
-    <div class="flex items-center gap-2 bg-white border border-gray-100 rounded-lg px-2.5 h-8">
-        <select id="sortRiwayat" class="bg-transparent text-xs text-gray-700 outline-none font-bold cursor-pointer">
-            <option value="latest">Terbaru</option>
-            <option value="oldest">Terlama</option>
-            <option value="kelompok_asc">Kelompok (A-Z)</option>
-            <option value="kelompok_desc">Kelompok (Z-A)</option>
-            <option value="produksi_desc">Produksi Tertinggi</option>
-            <option value="produksi_asc">Produksi Terendah</option>
-        </select>
-    </div>
-</div>
+            <!-- FILTER BULAN -->
+            <div class="flex items-center bg-white border border-gray-200 rounded-xl px-3 h-9">
+                <select id="filterBulan" class="bg-transparent text-xs text-gray-700 outline-none font-medium cursor-pointer">
+                    <option value="all">Semua Bulan</option>
+                    @foreach($semuaBulan as $nomor => $nama)
+                        <option value="{{ $nomor }}">{{ $nama }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-<!-- TABEL RIWAYAT PELAPORAN -->
-<div class="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden">
-    <div class="p-6 border-b border-gray-50 flex flex-wrap justify-between items-center bg-gray-50/30 gap-4">
-        <h3 class="text-xs font-black text-[#1A3636] uppercase tracking-[0.2em] italic">Laporan Produksi KUPS per Bulan</h3>
+            <!-- SORT BY -->
+            <div class="flex items-center bg-white border border-gray-200 rounded-xl px-3 h-9">
+                <select id="sortRiwayat" class="bg-transparent text-xs text-gray-700 outline-none font-medium cursor-pointer">
+                    <option value="latest">Terbaru</option>
+                    <option value="oldest">Terlama</option>
+                    <option value="kelompok_asc">Kelompok (A-Z)</option>
+                    <option value="kelompok_desc">Kelompok (Z-A)</option>
+                    <option value="produksi_desc">Produksi Tertinggi</option>
+                    <option value="produksi_asc">Produksi Terendah</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- UNDUH LAPORAN BUTTON -->
         <button onclick="openDownloadModal()"
-            class="flex items-center gap-1.5 h-8 px-3 bg-[#3B6D11] hover:bg-[#27500A] text-white text-xs font-medium rounded-lg transition-colors shadow-sm">
+            class="flex items-center gap-1.5 h-9 px-4 bg-[#3B6D11] hover:bg-[#27500A] text-white text-xs font-semibold rounded-xl transition-all shadow-sm shrink-0 ml-auto">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 3v13m-4-4l4 4 4-4"/>
             </svg>
             Unduh Laporan
         </button>
     </div>
-    <div class="p-6 overflow-x-auto">
+</div>
+
+<!-- TABEL RIWAYAT PELAPORAN CARD -->
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 overflow-hidden">
+    <div class="overflow-x-auto">
         <table class="w-full text-sm text-left border-collapse border border-gray-200/80 rounded-2xl overflow-hidden shadow-sm">
             <thead>
-                <tr class="bg-gray-50 text-gray-700 font-bold uppercase tracking-wider text-[10px]">
+                <tr class="bg-gray-50 text-gray-700 font-bold uppercase tracking-wider text-xs">
                     <th class="py-3 px-4 border border-gray-200/80 text-gray-600 font-extrabold">
                         <div class="flex items-center gap-1.5 justify-start">
                             <span>No</span>
@@ -104,7 +108,7 @@
                     </th>
                     <th class="py-3 px-4 border border-gray-200/80 text-gray-600 font-extrabold">
                         <div class="flex items-center gap-1.5 justify-start">
-                            <span>Nama KUPS (Kelompok Usaha)</span>
+                            <span>Nama KUPS (Kelompok Binaan)</span>
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59-1.41-1.41-3.18 3.17z"/>
                             </svg>
@@ -153,28 +157,28 @@
                      data-tahun="{{ $lap['tahun'] }}"
                      data-date="{{ $lap['created_at'] }}"
                      data-produksi="{{ $lap['jumlah_produksi'] }}">
-                    <td class="py-3 px-4 border border-gray-200/60 text-gray-400 font-medium">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                    <td class="py-3 px-4 border border-gray-200/60 text-gray-400 font-normal text-xs">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</td>
                     <td class="py-3 px-4 border border-gray-200/60">
-                        <span class="text-xs font-bold text-gray-700 uppercase">{{ $lap['subjek'] }}</span>
+                        <span class="text-xs font-normal text-gray-800 uppercase">{{ $lap['subjek'] }}</span>
                     </td>
                     <td class="py-3 px-4 border border-gray-200/60">
-                        <span class="font-bold text-gray-700 group-hover:text-[#4F6F52] transition-colors">{{ $lap['nama_usaha'] }}</span>
+                        <span class="text-xs font-normal text-gray-800">{{ $lap['nama_usaha'] }}</span>
                     </td>
                     <td class="py-3 px-4 border border-gray-200/60">
-                        <span class="text-gray-700 font-medium">
+                        <span class="text-xs font-normal text-gray-800">
                             {{ $lap['nama_produk'] }}
                         </span>
                     </td>
-                    <td class="py-3 px-4 border border-gray-200/60 text-center text-gray-600 font-medium">
+                    <td class="py-3 px-4 border border-gray-200/60 text-center text-xs font-normal text-gray-800">
                         {{ is_null($lap['jumlah_stup']) ? '-' : $lap['jumlah_stup'] }}
                     </td>
-                    <td class="py-3 px-4 border border-gray-200/60 text-center text-gray-600 font-medium">
+                    <td class="py-3 px-4 border border-gray-200/60 text-center text-xs font-normal text-gray-800">
                         {{ is_null($lap['jumlah_wna']) ? '-' : $lap['jumlah_wna'] }}
                     </td>
-                    <td class="py-3 px-4 border border-gray-200/60 text-center text-gray-600 font-medium">
+                    <td class="py-3 px-4 border border-gray-200/60 text-center text-xs font-normal text-gray-800">
                         {{ is_null($lap['jumlah_wni']) ? '-' : $lap['jumlah_wni'] }}
                     </td>
-                    <td class="py-3 px-4 border border-gray-200/60 text-right font-black text-[#4F6F52]">
+                    <td class="py-3 px-4 border border-gray-200/60 text-right text-xs font-normal text-gray-800">
                         @php
                             $satuanDisplay = (strtolower($lap['satuan'] ?? '') === 'm3') ? 'm³' : $lap['satuan'];
                         @endphp
@@ -188,29 +192,22 @@
                             <span class="text-gray-400 font-normal">-</span>
                         @endif
                     </td>
-                    <td class="py-3 px-4 border border-gray-200/60 text-right font-black text-[#4F6F52]">
+                    <td class="py-3 px-4 border border-gray-200/60 text-right text-xs font-normal text-gray-800">
                         {{ number_format($lap['jumlah_produksi'], 0, ',', '.') }} {{ $satuanDisplay }}
                     </td>
-                    <td class="py-3 px-4 border border-gray-200/60 text-center font-bold">
+                    <td class="py-3 px-4 border border-gray-200/60 text-center text-xs font-normal text-gray-800">
                         @if(($lap['target_laporan'] ?? 0) > 0)
                             @php
                                 $pct = round(($lap['jumlah_produksi'] / $lap['target_laporan']) * 100, 2);
-                                if ($pct >= 100) {
-                                    $badgeColor = 'bg-emerald-50 text-emerald-700 border border-emerald-100';
-                                } elseif ($pct >= 50) {
-                                    $badgeColor = 'bg-amber-50 text-amber-700 border border-amber-100';
-                                } else {
-                                    $badgeColor = 'bg-rose-50 text-rose-700 border border-rose-100';
-                                }
                             @endphp
-                            <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-black {{ $badgeColor }}">
+                            <span>
                                 {{ $pct }}%
                             </span>
                         @else
                             <span class="text-gray-400 font-normal">-</span>
                         @endif
                     </td>
-                    <td class="py-3 px-4 border border-gray-200/60 text-left text-xs font-medium text-gray-700">
+                    <td class="py-3 px-4 border border-gray-200/60 text-left text-xs font-normal text-gray-800">
                         @php
                             $r = collect($lap['riwayat_verifikasis'] ?? [])->first();
                             $tglVerif = ($r && !empty($r->tanggal_verifikasi)) ? \Carbon\Carbon::parse($r->tanggal_verifikasi)->format('d/m/Y') : '-';
@@ -218,14 +215,14 @@
                         @endphp
                         <div class="inline-flex flex-col gap-1 text-xs min-w-[140px]">
                             <div class="flex items-center">
-                                <span class="w-20 text-gray-500 font-semibold">Verifikasi</span>
-                                <span class="mr-1.5 text-gray-400 font-bold">:</span>
-                                <span class="font-bold text-gray-800">{{ $tglVerif }}</span>
+                                <span class="w-20 text-gray-600 font-normal">Verifikasi</span>
+                                <span class="mr-1.5 text-gray-400 font-normal">:</span>
+                                <span class="font-normal text-gray-800">{{ $tglVerif }}</span>
                             </div>
                             <div class="flex items-center">
-                                <span class="w-20 text-gray-500 font-semibold">Validasi</span>
-                                <span class="mr-1.5 text-gray-400 font-bold">:</span>
-                                <span class="font-bold text-gray-800">{{ $tglValid }}</span>
+                                <span class="w-20 text-gray-600 font-normal">Validasi</span>
+                                <span class="mr-1.5 text-gray-400 font-normal">:</span>
+                                <span class="font-normal text-gray-800">{{ $tglValid }}</span>
                             </div>
                         </div>
                     </td>
@@ -273,7 +270,7 @@
 
                     <div class="space-y-4 bg-gray-50/50 border border-gray-100 rounded-3xl p-6">
                         <div>
-                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">Kelompok Usaha</span>
+                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">Kelompok Binaan</span>
                             <span id="detailKelompokName" class="text-sm font-bold text-gray-800"></span>
                         </div>
                         <div>
@@ -391,23 +388,45 @@
         </div>
 
         <!-- Modal Body -->
-        <form action="{{ route('kphl.download') }}" method="GET" class="p-6 space-y-4">
-            <!-- Jenis Laporan -->
+        <form action="{{ Auth::user()->role->role_name === 'Seksi' ? route('seksi.download') : route('kphl.download') }}" method="GET" class="p-6 space-y-4">
+            <!-- Jenis Laporan Dropdown -->
             <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Jenis Laporan</label>
-                <div class="space-y-2 text-xs font-semibold text-gray-700 bg-gray-50/80 p-3.5 rounded-2xl border border-gray-200/80">
-                    <label class="flex items-center gap-2.5 cursor-pointer">
-                        <input type="radio" name="jenis_laporan" value="all" checked onclick="toggleKelompokDownloadModal(false)" class="w-4 h-4 text-[#3B6D11] focus:ring-[#3B6D11]">
-                        <span>Rekap Seluruh Kelompok Usaha</span>
-                    </label>
-                    <label class="flex items-center gap-2.5 cursor-pointer">
-                        <input type="radio" name="jenis_laporan" value="per_kelompok" onclick="toggleKelompokDownloadModal(true)" class="w-4 h-4 text-[#3B6D11] focus:ring-[#3B6D11]">
-                        <span>Laporan Per Kelompok Usaha</span>
-                    </label>
-                </div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Jenis Laporan</label>
+                <select name="jenis_laporan" id="jenisLaporanSelect" onchange="toggleJenisLaporanDownloadModal(this.value)" class="w-full px-3.5 py-2.5 text-xs font-semibold border border-gray-200 rounded-xl focus:outline-none focus:border-[#3B6D11] text-gray-700 bg-white shadow-sm">
+                    <option value="per_kelompok" selected>Rekapan Laporan Kelompok</option>
+                    <option value="per_produk">Rekapan Produk</option>
+                </select>
             </div>
 
-            <!-- Tahun Pelaporan -->
+            <!-- Kelompok Binaan Container (Tampil jika Laporan Per Kelompok) -->
+            <div id="dlKelompokContainer" class="space-y-1.5 transition-all duration-300">
+                <div class="flex items-center justify-between">
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Kelompok Binaan</label>
+                    <span class="text-[10px] text-gray-400 font-semibold">(Pilih Kelompok)</span>
+                </div>
+                <select id="dlKelompokSelect" name="kelompok_id" class="w-full px-3.5 py-2.5 text-xs font-semibold border border-gray-200 rounded-xl focus:outline-none focus:border-[#3B6D11] text-gray-700 bg-white shadow-sm">
+                    <option value="all">Semua Kelompok Binaan</option>
+                    @foreach($semuaKelompok as $kel)
+                        <option value="{{ $kel->kelompok_id }}">{{ $kel->nama_usaha }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <!-- Produk Container (Tampil jika Laporan Per Produk) -->
+            <div id="dlProdukContainer" class="hidden space-y-1.5 transition-all duration-300">
+                <div class="flex items-center justify-between">
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Produk</label>
+                    <span class="text-[10px] text-gray-400 font-semibold">(Pilih Produk)</span>
+                </div>
+                <select id="dlProdukSelect" disabled class="w-full px-3.5 py-2.5 text-xs font-semibold border border-gray-200 rounded-xl focus:outline-none focus:border-[#3B6D11] text-gray-700 bg-white shadow-sm">
+                    <option value="all">Semua Produk</option>
+                    @foreach($semuaProduk as $prod)
+                        <option value="{{ $prod->produk_id }}">{{ $prod->nama_produk }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <!-- Tahun Pelaporan (Di akhir) -->
             <div>
                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Tahun Pelaporan</label>
                 <select name="tahun" class="w-full px-3.5 py-2.5 text-xs font-semibold border border-gray-200 rounded-xl focus:outline-none focus:border-[#3B6D11] text-gray-700 bg-white shadow-sm">
@@ -420,34 +439,6 @@
                         <option value="{{ date('Y') }}" selected>{{ date('Y') }}</option>
                         <option value="{{ date('Y') - 1 }}">{{ date('Y') - 1 }}</option>
                     @endif
-                </select>
-            </div>
-
-            <!-- Kelompok Usaha (Jika memilih Per Kelompok Usaha) -->
-            <div id="dlKelompokContainer" class="hidden space-y-1.5 transition-all duration-300">
-                <div class="flex items-center justify-between">
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Kelompok Usaha</label>
-                    <span class="text-[10px] text-gray-400 font-semibold">(Pilih Kelompok)</span>
-                </div>
-                <select id="dlKelompokSelect" disabled class="w-full px-3.5 py-2.5 text-xs font-semibold border border-gray-200 rounded-xl focus:outline-none focus:border-[#3B6D11] text-gray-700 bg-white shadow-sm">
-                    <option value="" disabled selected>Pilih Kelompok Usaha</option>
-                    @foreach($semuaKelompok as $kel)
-                        <option value="{{ $kel->kelompok_id }}">{{ $kel->nama_usaha }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Default hidden input for kelompok_id when Rekap is selected -->
-            <input type="hidden" id="dlKelompokHidden" name="kelompok_id" value="all">
-
-            <!-- Filter Produk (Opsional) -->
-            <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Produk <span class="text-[10px] font-normal text-gray-400">(Opsional)</span></label>
-                <select name="produk_id" class="w-full px-3.5 py-2.5 text-xs font-semibold border border-gray-200 rounded-xl focus:outline-none focus:border-[#3B6D11] text-gray-700 bg-white shadow-sm">
-                    <option value="all">Semua Produk</option>
-                    @foreach($semuaProduk as $prod)
-                        <option value="{{ $prod->produk_id }}">{{ $prod->nama_produk }}</option>
-                    @endforeach
                 </select>
             </div>
 
@@ -768,21 +759,28 @@ window.closeDownloadModal = function() {
     document.body.style.overflow = '';
 };
 
-window.toggleKelompokDownloadModal = function(isPerKelompok) {
-    const container = document.getElementById('dlKelompokContainer');
-    const select = document.getElementById('dlKelompokSelect');
-    const hiddenInput = document.getElementById('dlKelompokHidden');
+window.toggleJenisLaporanDownloadModal = function(jenis) {
+    const kelContainer = document.getElementById('dlKelompokContainer');
+    const kelSelect = document.getElementById('dlKelompokSelect');
+    const prodContainer = document.getElementById('dlProdukContainer');
+    const prodSelect = document.getElementById('dlProdukSelect');
 
-    if (isPerKelompok) {
-        container.classList.remove('hidden');
-        select.removeAttribute('disabled');
-        select.setAttribute('name', 'kelompok_id');
-        if (hiddenInput) hiddenInput.setAttribute('disabled', 'disabled');
+    if (jenis === 'per_produk') {
+        kelContainer.classList.add('hidden');
+        kelSelect.setAttribute('disabled', 'disabled');
+        kelSelect.removeAttribute('name');
+
+        prodContainer.classList.remove('hidden');
+        prodSelect.removeAttribute('disabled');
+        prodSelect.setAttribute('name', 'produk_id');
     } else {
-        container.classList.add('hidden');
-        select.setAttribute('disabled', 'disabled');
-        select.removeAttribute('name');
-        if (hiddenInput) hiddenInput.removeAttribute('disabled');
+        prodContainer.classList.add('hidden');
+        prodSelect.setAttribute('disabled', 'disabled');
+        prodSelect.removeAttribute('name');
+
+        kelContainer.classList.remove('hidden');
+        kelSelect.removeAttribute('disabled');
+        kelSelect.setAttribute('name', 'kelompok_id');
     }
 };
 </script>
